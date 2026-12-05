@@ -5359,8 +5359,17 @@ function build(){
   dm(V(CX-1.225,0.03,sz0-0.5),V(CX+1.225,0.03,sz0-0.5),'Concrete width '+m2(2.45));
   dm(V(CX-0.875,CONC+0.03,sz0-0.15),V(CX+0.875,CONC+0.03,sz0-0.15),'Skid width '+m2(1.75));
   dm(V(CX-0.86,CONC+0.9,sz1),V(CX-0.86,CONC+0.9,engFront),'Engine overhangs skid '+m2(engFront-sz1),true);
-  if(CONC>0.02)dm(V(CX+1.3,0,sz0-0.3),V(CX+1.3,CONC,sz0-0.3),'Concrete height '+m2(CONC));
-  dm(V(CX+1.0,CONC,sz0),V(CX+1.0,CONC+0.885,sz0),'Skid height 0.885 m');
+  // height chain, in the gap between partition wall and engine rear (labels run to the left, columns 0.25 m apart)
+  {const eT=topOf(['engine']),ySk=CONC+0.885,eB=crank-SUMP_BELOW,xx=CX-1.0;
+   const dl=(y0,y1,z,t,bad,ly)=>dimsData.push({a:V(xx,y0,z),b:V(xx,y1,z),txt:t,bad:!!bad,left:true,ly:ly||0});
+   if(CONC>0.02)dl(0,CONC,1.0,'Concrete '+m2(CONC)+' (placeholder)');
+   dl(CONC,ySk,1.0,'Skid 0.885 m (drawing)');
+   dl(ySk,crank,1.0,'Skid top → crank centre '+m2(crank-ySk));
+   dl(crank,eT,1.0,'Crank → engine top '+m2(eT-crank)+' (CAD)');
+   dl(eB,eT,0.75,'ENGINE ONLY '+m2(eT-eB)+' (CAD)');
+   dl(0,eT,0.5,'Engine top above floor '+m2(eT));
+   dl(0,crank,0.25,'Crank centre above floor '+m2(crank),false,24);
+   if(eT<=H)dl(eT,H,0.5,'Engine top → ceiling '+m2(H-eT)+' left');}
   // vertical stack-up vs ceiling
   dm(V(CX-1.25,0,ZSHIFT+0.2),V(CX-1.25,Math.min(engTop,H),ZSHIFT+0.2),'Engine + turbos top '+m2(engTop)+(engTop>H?' — over ceiling':''),engTop>H);
   if(engTop>H)dm(V(CX-1.25,H,ZSHIFT+0.2),V(CX-1.25,engTop,ZSHIFT+0.2),'Engine over ceiling by '+m2(engTop-H),true);
@@ -5536,7 +5545,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   renderer.render(scene,camera);
   // overlay
   if(S.pins){pinsData.forEach((p,i)=>{const q=project(p.pos);const el=pinEls[i];const vis=q.z<1&&isPinVisible(p.n);el.style.visibility=vis?'visible':'hidden';el.style.left=q.x+'px';el.style.top=q.y+'px';});}
-  if(S.dims||S.est){dimsData.forEach((d,i)=>{if(!(d.est?S.est:S.dims))return;const m=d.a.clone().add(d.b).multiplyScalar(.5);const q=project(m);dimEls[i].style.visibility=q.z<1?'visible':'hidden';dimEls[i].style.left=q.x+'px';dimEls[i].style.top=q.y+'px';});}
+  if(S.dims||S.est){dimsData.forEach((d,i)=>{if(!(d.est?S.est:S.dims))return;const m=d.a.clone().add(d.b).multiplyScalar(.5);const q=project(m);const el=dimEls[i];el.style.visibility=q.z<1?'visible':'hidden';el.style.left=(d.left?q.x-el.offsetWidth/2-8:q.x)+'px';el.style.top=(q.y+(d.ly||0))+'px';});}
 }
 function isPinVisible(n){const L=STEPS[curStep].layers;const map={1:'engine',2:'turbos',3:'skid',4:'shaft',5:'trans',6:'platform',7:'platform',8:'intake',9:'exhaust',10:'ygreen',11:'exhaust',12:'ruston',13:'exhaust',14:'elec',15:'elec',16:'elec',17:'elec',18:'elec',19:'elec',20:'elec',21:'elec',22:'skid'};const k=map[n];if(k==='ruston')return G.ruston&&G.ruston.visible;if(k==='elec')return S.elec&&L.includes('elec');return L.includes(k);}
 /* ================= start ================= */
