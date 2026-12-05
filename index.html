@@ -97,6 +97,13 @@ summary::-webkit-details-marker{display:none}summary::after{content:'+';float:ri
 #dlist .r.bad b{border-color:#ff6a5c;color:#ffc2bc;background:rgba(60,10,8,.9)}
 #dlist .r.est b{border-color:#ffb020;color:#ffe2a8;background:rgba(48,32,4,.92)}
 #dlist.min .body{display:none}
+#dlist .r{align-items:flex-start}#dlist .r b{margin-top:1px}
+#dlist small{display:block;font-size:10.5px;line-height:1.35;color:#9aa1a8;margin-top:2px;font-weight:400}
+#dlist .tg{font-style:normal;font-weight:700;font-size:9.5px;letter-spacing:.06em;padding:1px 5px;border-radius:4px;border:1px solid #6b737b;color:#cfd4d9;margin-right:3px}
+#dlist .tg-DRAWING,#dlist .tg-CAD{border-color:#4fd18b;color:#9cf0c3}
+#dlist .tg-PLAN,#dlist .tg-MEETING,#dlist .tg-CALC{border-color:#38c1e6;color:#aeeaff}
+#dlist .tg-ESTIMATED,#dlist .tg-ASSUMED,#dlist .tg-PLACEHOLDER{border-color:#ffb020;color:#ffe2a8}
+#dlist{width:min(340px,76vw)}
 .dim:empty{display:none!important}
 .dim.est{border-color:#ffb020;color:#ffe2a8;background:rgba(48,32,4,.92)}
 .dim.bad{border-color:var(--bad);color:#ffc2bc;background:rgba(60,10,8,.9)}
@@ -5453,19 +5460,40 @@ const ovEl=$('#ov');let pinEls=[],dimEls=[];
 function buildOverlay(){ovEl.innerHTML='';pinEls=[];dimEls=[];keysEl.innerHTML='';
   pinsData.forEach(p=>{const d=document.createElement('div');d.className='pin '+p.cls;d.textContent=p.n;d.title=p.title;d.onmouseenter=()=>hl(p.n,true);d.onmouseleave=()=>hl(p.n,false);d.onclick=()=>focusPin(p);ovEl.appendChild(d);pinEls.push(d);
     const k=document.createElement('div');k.className='key '+p.cls;k.innerHTML=`<div class="n">${p.n}</div><div><b>${p.title}<span class="tag t-${p.tag}">${p.tag}</span></b><i>${p.text}</i></div>`;k.onmouseenter=()=>hl(p.n,true);k.onmouseleave=()=>hl(p.n,false);k.onclick=()=>focusPin(p);k.style.cursor='pointer';keysEl.appendChild(k);p.key=k;});
-  {let n=0;dimsData.forEach((d,i)=>{const e=document.createElement('div');e.className='dim'+(d.bad?' bad':'')+(d.est?' est':'');if(d.txt){d.n=++n;e.textContent=d.n;e.onmouseenter=()=>dimHover(i,true);e.onmouseleave=()=>dimHover(i,false);e.onclick=()=>dimPick(i);}ovEl.appendChild(e);dimEls.push(e);});
+  {let n=0;dimsData.forEach(d=>{if(d.txt){const r=srcFor(d);d.tag=r[0];d.src=r[1];}});dimsData.forEach((d,i)=>{const e=document.createElement('div');e.className='dim'+(d.bad?' bad':'')+(d.est?' est':'');if(d.txt){d.n=++n;e.textContent=d.n;e.onmouseenter=()=>dimHover(i,true);e.onmouseleave=()=>dimHover(i,false);e.onclick=()=>dimPick(i);}ovEl.appendChild(e);dimEls.push(e);});
    dimSel=-1;let dl=document.getElementById('dlist');if(!dl){dl=document.createElement('div');dl.id='dlist';document.getElementById('ov').parentNode.appendChild(dl);}
    dl.innerHTML='<div class="hd"><span>Dimensions</span><span id="dtog">–</span></div><div class="body"></div>';const bd=dl.querySelector('.body');dl.querySelector('.hd').onclick=()=>{dl.classList.toggle('min');document.getElementById('dtog').textContent=dl.classList.contains('min')?'+':'–';};
    [['room','Room'],['skid','Skid'],['height','Heights'],['est','Estimated (assumed)']].forEach(g=>{const rows=dimsData.map((d,i)=>[d,i]).filter(a=>a[0].txt&&(g[0]==='est'?a[0].est:(!a[0].est&&(a[0].g||'room')===g[0])));if(!rows.length)return;
      const h=document.createElement('h5');h.textContent=g[1];h.dataset.g=g[0];bd.appendChild(h);
-     rows.forEach(a=>{const d=a[0],i=a[1];const r=document.createElement('div');r.className='r'+(d.bad?' bad':'')+(d.est?' est':'');r.dataset.i=i;r.innerHTML='<b>'+d.n+'</b><span>'+d.txt+'</span>';r.onmouseenter=()=>dimHover(i,true);r.onmouseleave=()=>dimHover(i,false);r.onclick=()=>dimPick(i);bd.appendChild(r);});});}
+     rows.forEach(a=>{const d=a[0],i=a[1];const r=document.createElement('div');r.className='r'+(d.bad?' bad':'')+(d.est?' est':'');r.dataset.i=i;r.innerHTML='<b>'+d.n+'</b><span>'+d.txt+'<small><i class="tg tg-'+d.tag+'">'+d.tag+'</i> '+d.src+'</small></span>';r.onmouseenter=()=>dimHover(i,true);r.onmouseleave=()=>dimHover(i,false);r.onclick=()=>dimPick(i);bd.appendChild(r);});});}
   const lg=document.createElement('div');lg.style.cssText='font-size:11px;color:#8da2b6;margin:10px 4px 0;line-height:1.5';lg.innerHTML='<b style="color:#c8d6e3">Data basis</b><br><span class="tag t-CAD">CAD</span> real CAT SIS geometry · <span class="tag t-DRAWING">DRAWING</span> project drawing · <span class="tag t-PHOTO">PHOTO</span> from site photos · <span class="tag t-SKETCH">SKETCH</span> your hand sketch &amp; meeting · <span class="tag t-ASSUMED">ASSUMED</span> to be confirmed · <span class="tag t-NEW">NEW</span> to fabricate';keysEl.appendChild(lg);
 }
 function hl(n,on){pinsData.forEach((p,i)=>{if(p.n===n){pinEls[i].classList.toggle('hl',on);p.key.classList.toggle('hl',on);}});}
 /* dimension lines */
 let dimLines=null;
+const SK='S0553 - RUSTON ENGINE SKID.pdf (Lokesh L, 16-Nov-26)',HAND='ISOMETRIC - HAND DRAWN.pdf / SIDE & TOP VIEW - HAND DRAWN.pdf (general direction only)',CATS='CAT sheets 246-5733 (2465733A–I.pdf)';
+function srcFor(d){const t=d.txt||'';const R=[
+ [/^(Room width|Engine room length|Room height|FWP room length|Ceiling)/,'PLAN','Room plan image you sent (470 × 780 × 391.5 cm). Not confirmed on site; the level the height is measured from is unknown.'],
+ [/^Wall 0/,'ASSUMED','My assumption. Wall thickness is not in any file.'],
+ [/^Wall → engine rear/,'PLAN','Room plan image: rear gap 120 cm.'],
+ [/^Engine length/,'CAD','CAT SIS 3D model (V12, serial 9RC00564). '+CATS+' give 3,150 + 260 mm; not reconciled yet.'],
+ [/^Engine front → far wall/,'CALC','Room length − rear gap − engine length. The plan image says 2.61 m.'],
+ [/^Skid 0\.885/,'CALC','25 shim + 220 legs + 640 body, from '+SK],
+ [/^(Skid length|Skid width|Trough|Rail|Skid body|Legs|Pad|Between leg)/,'DRAWING',SK],
+ [/^Concrete.*placeholder/,'PLACEHOLDER','No height in any file. Your boss said about 3 m (verbally); that cannot fit this room.'],
+ [/^Concrete (length|width)/,'ASSUMED','My assumption: skid + 0.35 m each end, 2.45 m wide.'],
+ [/^Engine overhangs/,'CALC','CAD engine length − skid length ('+SK.split(' (')[0]+').'],
+ [/^Skid top → crank/,'CAD','CAT SIS model: engine mounting rails sit 0.50 m below the crank centre.'],
+ [/^(Crank → engine top|ENGINE ONLY)/,'CAD','CAT SIS model. '+CATS.split(' (')[0]+' sheet A shows 986 mm below and 1,800–2,043 mm above the crank, so CAD may be higher.'],
+ [/^(Crank centre above|Engine top above|Engine top → ceiling|Engine over ceiling)/,'CALC','Calculated from the dimensions above.'],
+ [/^Engine \+ turbos top/,'ESTIMATED','Engine is CAD; the turbo shape is my estimate from site photos. '+CATS.split(' (')[0]+' sheets A/C: highest point 2,436 mm above the crank.'],
+ [/^Pipes (top|over)/,'ESTIMATED','My routing heights. '+HAND],
+ [/^Pipe Ø 22/,'MEETING','Meeting 5 Dec (acec612c-3612_chsnges.md). Sheet 2465733G: exhaust flange Ø555 mm, bore about Ø455 mm.'],
+ [/^(Turbo top)/,'ESTIMATED','Turbo shape from site photos. CAT sheets A/C (2465733A/C.pdf): highest point 2,436 mm above the crank.'],
+ [/^(Turbo exhaust outlet|Intake line|Exhaust line|Y-joint|Air-filter platform|Transmission top)/,'ESTIMATED','My estimate. '+HAND]];
+ for(const r of R)if(r[0].test(t))return [r[1],r[2]];return ['ASSUMED','Source not recorded'];}
 let dimSel=-1,dimHov=-1;
-function dimShow(){const act=dimHov>=0?dimHov:dimSel;dimEls.forEach((e,i)=>{const d=dimsData[i];const on=i===act;e.classList.toggle('full',on);e.textContent=d.txt?(on?d.txt:d.n):'';});
+function dimShow(){const act=dimHov>=0?dimHov:dimSel;dimEls.forEach((e,i)=>{const d=dimsData[i];const on=i===act;e.classList.toggle('full',on);e.textContent=d.txt?(on?d.txt+'  ·  '+d.tag:d.n):'';});
   if(dimLines)dimLines.children.forEach(c=>{if(c.userData.d&&c.material){const i=dimsData.indexOf(c.userData.d);c.material.opacity=(act<0||i===act)?1:0.28;}});
   document.querySelectorAll('#dlist .r').forEach(r=>r.classList.toggle('sel',+r.dataset.i===act));}
 function dimHover(i,on){dimHov=on?i:-1;dimShow();}
