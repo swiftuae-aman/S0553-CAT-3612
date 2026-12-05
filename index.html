@@ -87,6 +87,8 @@ summary::-webkit-details-marker{display:none}summary::after{content:'+';float:ri
 .pin:hover,.pin.hl{transform:translate(-50%,-50%) scale(1.25);background:#fff;color:#0a0a0a;border-color:#0a0a0a;z-index:9}
 .pin.new{border-color:var(--green)}.pin.new.hl{background:var(--green);color:#04281c}
 .dim{position:absolute;transform:translate(-50%,-50%);background:rgba(8,28,44,.88);border:1px solid #38c1e6;color:#aeeaff;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.dim:empty{display:none!important}
+.dim.est{border-color:#ffb020;color:#ffe2a8;background:rgba(48,32,4,.92)}
 .dim.bad{border-color:var(--bad);color:#ffc2bc;background:rgba(60,10,8,.9)}
 .key{display:flex;gap:10px;padding:9px 8px;border-radius:12px;border:1px solid transparent}
 .key:hover,.key.hl{background:rgba(255,255,255,.05);border-color:var(--line)}
@@ -139,8 +141,8 @@ summary::-webkit-details-marker{display:none}summary::after{content:'+';float:ri
   </div>
   <div id="drow">
     <button class="chip" id="d-room">Room</button>
-    <button class="chip" id="d-pins">Pins</button>
-    <span class="seg"><button id="d-mesh">Mesh floor</button><button id="d-solid">Solid floor</button></span>
+    <button class="chip" id="d-pins">Pins</button><button class="chip" id="d-dims">Dims</button><button class="chip" id="d-est">Estimated</button>
+    <span class="seg" style="display:none"><button id="d-mesh">Mesh floor</button><button id="d-solid">Solid floor</button></span>
     <span class="vsep"></span>
     <span id="dviews" style="display:contents"></span>
   </div>
@@ -159,10 +161,13 @@ summary::-webkit-details-marker{display:none}summary::after{content:'+';float:ri
     <label class="sw"><span>Room</span><input type="checkbox" id="o-room" checked><i></i></label>
     <div class="row"><span>Walls</span><span class="seg" id="wseg"><button data-w="glass" class="on">See-through</button><button data-w="solid">Solid</button><button data-w="hidden">Off</button></span></div>
     <label class="sw"><span>Ceiling</span><input type="checkbox" id="w-ceil"><i></i></label>
-    <div class="sl"><span>Walkway floor <b id="gndv">Open mesh</b></span><input type="range" id="gnd" min="0" max="100" step="1" value="0"></div>
+    <div class="sl"><span>Concrete height <b id="concv">0.30 m</b></span><input type="range" id="conc" min="0" max="300" step="5" value="30"></div>
+    <div class="sl" style="opacity:.85"><span id="fitv">—</span></div>
     <label class="sw"><span>Electrical accessories</span><input type="checkbox" id="o-elec" checked><i></i></label>
     <label class="sw"><span>Air &amp; exhaust flow</span><input type="checkbox" id="o-flow" checked><i></i></label>
     <label class="sw"><span>Engine running</span><input type="checkbox" id="o-run" checked><i></i></label>
+    <label class="sw"><span>Estimated heights (amber)</span><input type="checkbox" id="o-est"><i></i></label>
+    <label class="sw"><span>Dimensions</span><input type="checkbox" id="o-dims"><i></i></label>
     <label class="sw"><span>Numbered pins</span><input type="checkbox" id="o-pins"><i></i></label>
     <label class="sw"><span>Old Ruston outline</span><input type="checkbox" id="o-rus"><i></i></label>
     <div class="sl"><span>Running speed <b id="spv">1.0×</b></span><input type="range" id="speed" min="0.2" max="3" step="0.1" value="1"></div>
@@ -4875,7 +4880,7 @@ const CX=W/2;
 const PKG_TOP_ABOVE_CRANK=3.973-1.48;                // CAT package drawing: 3,973 mm with standard 0.98 m base
 const SUMP_BELOW=0.977;                              // CAD: sump bottom below crank centre
 let legH=0.22;let crank=0.50;
-const S={elec:true,step:5,run:true,speed:1,flow:true,pins:false,dims:false,rus:false,ghost:true,ceil:false,walls:'glass',wmode:'glass',gnd:0,room:true,wl:{floor:true,partition:true,far:true,left:true,right:true,fwp:true,ceil:false}};
+const S={est:false,elec:true,step:5,run:true,speed:1,flow:true,pins:false,dims:false,rus:false,ghost:true,ceil:false,walls:'glass',wmode:'glass',gnd:0,conc:0.30,room:true,wl:{floor:true,partition:true,far:true,left:true,right:true,fwp:true,ceil:false}};
 /* ================= renderer ================= */
 const canvas=$('#c');let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});}catch(e){$('#err').style.display='flex';return;}
@@ -4947,50 +4952,31 @@ const engine=new THREE.Group();
   });
 })();
 /* ================= scene build ================= */
-let pinsData=[],dimsData=[],flows=[],spinners=[],built=false;
+let estBoxes=[];let pinsData=[],dimsData=[],flows=[],spinners=[],built=false;
 let ruston=null;
 const wallMats=[];let PLATE=null;function applyGround(){if(!PLATE)return;const t=S.gnd||0;PLATE.opacity=t;PLATE.visible=t>0.01;PLATE.depthWrite=t>=0.99;const gv=document.getElementById('gndv');if(gv)gv.textContent=t<0.03?'Open mesh':t>0.97?'Solid plate':Math.round(t*100)+'% solid';}
-function clear(){while(world.children.length){const c=world.children.pop();c.traverse(o=>{if(o.geometry&&o!==null&&!o.userData.keep)o.geometry.dispose();});}pinsData=[];dimsData=[];flows=[];spinners=[];wallMats.length=0;}
+function clear(){while(world.children.length){const c=world.children.pop();c.traverse(o=>{if(o.geometry&&o!==null&&!o.userData.keep)o.geometry.dispose();});}pinsData=[];dimsData=[];estBoxes=[];flows=[];spinners=[];wallMats.length=0;}
 function hole(sh,x,y,r){const p=new THREE.Path();p.absarc(x,y,r,0,Math.PI*2,true);sh.holes.push(p);}
 function wallWithHoles(w,h,holes,thk,m){const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(w,0);s.lineTo(w,h);s.lineTo(0,h);s.closePath();holes.forEach(a=>hole(s,a[0],a[1],a[2]));const g=new THREE.ExtrudeGeometry(s,{depth:thk,bevelEnabled:false,curveSegments:32});const o=new THREE.Mesh(g,m);return sh(o);}
 function build(){
   clear();
-  const skidTop=0.025+legH+0.64;const SINK=skidTop;crank=skidTop+0.50-SINK;   // SINK: skid + engine sit in a pit; the grating walkway (y=0) is level with the skid top   // skid per PDF: 25 mm shim + legs + 640 mm body; CAD engine rails sit 0.50 m below the crank centre
+  const MOUNT=0,CONC=S.conc;const skidTop=0.025+legH+0.64;const SINK=0;const baseY=CONC+MOUNT;crank=baseY+skidTop+0.50;   // SINK: skid + engine sit in a pit; the grating walkway (y=0) is level with the skid top   // skid per PDF: 25 mm shim + legs + 640 mm body; CAD engine rails sit 0.50 m below the crank centre
   const turboY=crank+2.49, tZ=REAR-0.12, tOff=0.68, hy=Math.min(turboY,H-0.27);
-  const yIn=crank+2.15, yEx=crank+1.95, bI=0.22, bE=0.24, rr=0.20, exY=yEx+0.24+bE, exTr=exY-0.22, sr=0.235, EXO=0.0;                 // exhaust run offset from centreline
+  const yIn=crank+2.15, yEx=crank+1.95, bI=0.22, bE=0.45, rr=0.28, exY=yEx+0.24+bE, exTr=exY-0.22, sr=0.235, EXO=0.0;                 // exhaust run offset from centreline
   const platTop=turboY-0.67;
   /* ---- room ---- */
   const R=layer('room');
   // FWP-room floor stays at ground level; the engine room has a lower concrete floor with a grating walkway above it
   const fl=new THREE.Mesh(new THREE.BoxGeometry(W,SINK+0.2,FWPL+WT),MAT.floor);fl.position.set(CX,-(SINK+0.2)/2,-(FWPL+WT)/2);fl.receiveShadow=true;fl.userData.wid='floor';R.add(fl);
   const pit=new THREE.Mesh(new THREE.BoxGeometry(W,0.2,L),MAT.floor);pit.position.set(CX,-SINK-0.1,L/2);pit.receiveShadow=true;pit.userData.wid='floor';R.add(pit);
-  {const gm=MAT.mesh.clone();
-   const sx0=CX-0.915,sx1=CX+0.915,sz0=REAR-0.15-0.04,sz1=REAR-0.15+4.10+0.04;               // opening for the skid
-   const shp=new THREE.Shape();shp.moveTo(0,0);shp.lineTo(W,0);shp.lineTo(W,-L);shp.lineTo(0,-L);shp.closePath();
-   const hp=new THREE.Path();hp.moveTo(sx0,-sz0);hp.lineTo(sx0,-sz1);hp.lineTo(sx1,-sz1);hp.lineTo(sx1,-sz0);hp.closePath();shp.holes.push(hp);
-   const pm=new THREE.MeshStandardMaterial({color:0x8d949b,roughness:.55,metalness:.45,transparent:true,opacity:0,depthWrite:true,side:THREE.DoubleSide});PLATE=pm;const pl=new THREE.Mesh(new THREE.ShapeGeometry(shp),pm);pl.rotation.x=-Math.PI/2;pl.position.y=0.0;pl.userData.wid='floor';pl.receiveShadow=true;R.add(pl);const gg=new THREE.ShapeGeometry(shp);const gr=new THREE.Mesh(gg,gm);gr.rotation.x=-Math.PI/2;gr.position.y=0.004;gr.renderOrder=2;gr.userData.wid='floor';R.add(gr);
-   const stl=mat(0x6d7782,.7,.4),stl2=mat(0x4d5762,.7,.4);const fb=(w,h,d,x,y,z,m)=>{const b=box(w,h,d,m||stl,x,y,z);b.userData.wid='floor';R.add(b);return b;};
-   // edge angle round the skid opening + along the walls
-   fb(0.07,0.05,sz1-sz0+0.14,sx0-0.03,-0.03,(sz0+sz1)/2);fb(0.07,0.05,sz1-sz0+0.14,sx1+0.03,-0.03,(sz0+sz1)/2);
-   fb(sx1-sx0+0.14,0.05,0.07,CX,-0.03,sz0-0.03);fb(sx1-sx0+0.14,0.05,0.07,CX,-0.03,sz1+0.03);
-   // support beams under the grating (I-beams) + posts down to the lower floor
-   const bx=[0.70,W-0.70];const bz=[0.45,6.55];
-   bx.forEach(x=>fb(0.10,0.16,L-0.1,x,-0.14,L/2,stl2));
-   bz.forEach(z=>fb(W-0.1,0.16,0.10,CX,-0.14,z,stl2));
-   [CX-0.945,CX+0.945].forEach(x=>fb(0.10,0.16,sz1-sz0+0.2,x,-0.14,(sz0+sz1)/2,stl2));
-   const post=(x,z)=>fb(0.10,SINK-0.20,0.10,x,-0.22-(SINK-0.20)/2,z,stl2);
-   bx.forEach(x=>bz.forEach(z=>post(x,z)));[CX-0.945,CX+0.945].forEach(x=>{post(x,sz0+0.05);post(x,sz1-0.05);post(x,(sz0+sz1)/2);});
-   // pit walls under the room walls
-   const sk=(w,d,x,z,wid)=>{const m=MAT.wall.clone();const b=box(w,SINK+0.2,d,m,x,-(SINK+0.2)/2+0.1-0.1+0.0,z);b.position.y=-(SINK)/2;b.scale.y=SINK/(SINK+0.2);b.userData.wid=wid;wallMats.push({m,type:'all'});R.add(b);};
-   sk(WT,L,W+WT/2,L/2,'right');sk(WT,L,-WT/2,L/2,'left');sk(W,WT,CX,L+WT/2,'far');
-  }
+  // fence / grating walkway removed on purpose (meeting 5 Dec) - to be added last
   // partition wall with penetrations
-  const pw=wallWithHoles(W,H,[[CX,crank,0.40],[CX-tOff,hy,sr],[CX+tOff,hy,sr]],WT,MAT.wallE.clone());wallMats.push({m:pw.material,type:'all'});pw.position.set(0,0,-WT);pw.userData.wid='partition';R.add(pw);
+  const pw=wallWithHoles(W,H,[[CX,Math.min(crank,H-0.5),0.40],[CX-tOff,Math.min(hy,H-0.4),sr],[CX+tOff,Math.min(hy,H-0.4),sr]],WT,MAT.wallE.clone());wallMats.push({m:pw.material,type:'all'});pw.position.set(0,0,-WT);pw.userData.wid='partition';R.add(pw);
   // sleeves in partition
-  [[CX,crank,0.40],[CX-tOff,hy,sr],[CX+tOff,hy,sr]].forEach(a=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(a[2]+0.01,a[2]+0.01,WT+0.06,40,1,true),mat(0x4b545e,.7,.5,{side:THREE.DoubleSide}));c.rotation.x=Math.PI/2;c.position.set(a[0],a[1],-WT/2);c.userData.wid='partition';R.add(sh(c,false,true));
+  [[CX,Math.min(crank,H-0.5),0.40],[CX-tOff,Math.min(hy,H-0.4),sr],[CX+tOff,Math.min(hy,H-0.4),sr]].forEach(a=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(a[2]+0.01,a[2]+0.01,WT+0.06,40,1,true),mat(0x4b545e,.7,.5,{side:THREE.DoubleSide}));c.rotation.x=Math.PI/2;c.position.set(a[0],a[1],-WT/2);c.userData.wid='partition';R.add(sh(c,false,true));
     [0.03,-WT-0.03].forEach(z=>{const t=new THREE.Mesh(new THREE.TorusGeometry(a[2]+0.015,0.025,10,40),MAT.flange);t.position.set(a[0],a[1],z);t.userData.wid='partition';R.add(sh(t));});});
   // far wall with exhaust penetration
-  const fw=wallWithHoles(W,H,[[CX,Math.min(exTr,H-0.33),0.30],[CX+1.5,1.75,0.24]],WT,MAT.wallE.clone());fw.position.set(0,0,L);fw.userData.wid='far';R.add(fw);wallMats.push({m:fw.material,type:'all'});
+  const fw=wallWithHoles(W,H,[[CX,Math.min(exTr,H-0.42),0.35],[CX+1.5,1.75,0.24]],WT,MAT.wallE.clone());fw.position.set(0,0,L);fw.userData.wid='far';R.add(fw);wallMats.push({m:fw.material,type:'all'});
   // side walls
   const rw=box(WT,H,L,MAT.wall.clone(),W+WT/2,H/2,L/2);rw.userData.wid='right';R.add(rw);wallMats.push({m:rw.material,type:'all'});
   const lw=box(WT,H,L,MAT.wall.clone(),-WT/2,H/2,L/2);lw.userData.wid='left';R.add(lw);wallMats.push({m:lw.material,type:'all'});
@@ -5014,23 +5000,26 @@ function build(){
     ruston={w,l,z0};})();
 
   /* ---- skid: S0553 RUSTON ENGINE SKID PDF (Lokesh L, 16-Nov-26). Cross-section, legs and pads as drawn; length stretched for the longer CAT engine ---- */
-  const K=layer('skid');const KI=new THREE.Group();KI.position.y=-SINK;K.add(KI);
-  (function(){const bodyL=4.10,z0=REAR-0.15,z1=z0+bodyL,zc=(z0+z1)/2,Wd=1.75,railW=0.375,slotW=1.0,slotD=0.41,bodyH=0.64,y0=0.025+legH;
+  const K=layer('skid');const KI=new THREE.Group();KI.position.y=baseY;K.add(KI);
+  (function(){const bodyL=2.95,z0=REAR-0.15,z1=z0+bodyL,zc=(z0+z1)/2,Wd=1.75,railW=0.375,slotW=1.0,slotD=0.41,bodyH=0.64,y0=0.025+legH;
     const steel=mat(0x3d5a78,.55,.5),steel2=mat(0x2c4660,.55,.5),light=mat(0x56718d,.5,.45);
     KI.add(box(Wd,bodyH-slotD,bodyL,steel,CX,y0+(bodyH-slotD)/2,zc));                                       // trough floor (230 mm)
     [-1,1].forEach(s=>{KI.add(box(railW,bodyH,bodyL,steel,CX+s*(slotW/2+railW/2),y0+bodyH/2,zc));              // side rails (375 mm)
       KI.add(box(railW+0.02,0.02,bodyL+0.02,light,CX+s*(slotW/2+railW/2),y0+bodyH+0.01,zc));
-      for(let i=0;i<7;i++)KI.add(box(0.02,bodyH-0.06,0.06,steel2,CX+s*(slotW/2+railW+0.005),y0+bodyH/2,z0+0.3+i*(bodyL-0.6)/6)); // ribs
-      for(let i=0;i<7;i++)KI.add(box(0.30,0.035,0.30,MAT.pad,CX+s*(slotW/2+railW/2),y0+bodyH+0.037,REAR+0.18+i*0.54));          // engine mounting pads
+      for(let i=0;i<5;i++)KI.add(box(0.02,bodyH-0.06,0.06,steel2,CX+s*(slotW/2+railW+0.005),y0+bodyH/2,z0+0.3+i*(bodyL-0.6)/4)); // ribs
+      for(let i=0;i<5;i++)KI.add(box(0.30,0.035,0.30,MAT.pad,CX+s*(slotW/2+railW/2),y0+bodyH+0.037,REAR+0.18+i*0.54));          // engine mounting pads
     });
     // mounting legs: 440 x 190 mm pads, 4 x Ø50 holes, 25 mm shim; positions follow the PDF bottom view (0 / 540 / 1190 ...), spacing extended for the longer skid
-    const lp=[0,0.54,1.19,2.0,2.8,bodyL+0.095-0.44];
+    const lp=[0,0.54,1.19,2.605];
     [-1,1].forEach(s=>lp.forEach(p=>{const zz=z0-0.0475+p+0.22,xx=CX+s*(Wd/2-0.095);
-      if(legH>0.001)KI.add(box(0.19,legH,0.44,steel2,xx,0.025+legH/2,zz));
-      KI.add(box(0.25,0.025,0.50,mat(0x1c242d,.4,.7),xx,0.0125,zz));
+      if(legH>0.001)KI.add(box(0.19,legH+0.025,0.44,steel2,xx,(legH+0.025)/2,zz));
       [[-0.175,-0.045],[-0.175,0.045],[0.175,-0.045],[0.175,0.045]].forEach(h=>{const c=new THREE.Mesh(new THREE.CircleGeometry(0.025,16),new THREE.MeshBasicMaterial({color:0x07090c}));c.rotation.x=-Math.PI/2;c.position.set(xx+h[1],0.0262,zz+h[0]);KI.add(c);});
     }));
-    K.userData={z0,z1,bodyL,top:y0+bodyH-SINK,slotFloor:y0+bodyH-slotD-SINK};
+    K.userData={z0,z1,bodyL,top:baseY+y0+bodyH,slotFloor:baseY+y0+bodyH-slotD};
+    // concrete base (height = slider) + 20 cm mounting (sole rails) under the skid legs
+    const cm=mat(0x7d8185,0,.97);const cz0=z0-0.35,cz1=z1+0.35;
+    if(CONC>0.005){const cb=box(2.45,CONC,cz1-cz0,cm,CX,CONC/2,(cz0+cz1)/2);K.add(cb);}
+    sh(K);
   })();
 
   /* ---- engine ---- */
@@ -5168,12 +5157,12 @@ function build(){
     Y.add(sh(new THREE.Mesh(new THREE.TubeGeometry(curve,48,rr,24,false),MAT.green)));
     flows.push({kind:'exh',pts:[V(x,yEx,zo)].concat(pts.slice(1)).concat([V(x,exY,yz0)]).concat(curve.getPoints(24)).concat([V(CX,exTr,yz0+1.4),V(CX,exTr,L+0.3),V(CX,exTr,L+1.6)]),n:80,sp:1.7,col:0xffb98a,size:.13});
   });
-  Y.add(sh(cyl(V(CX,exTr,yz0+1.09),V(CX,exTr,yz0+1.49),0.24,MAT.green,36)));
-  Y.add(flangeAt(V(CX,exTr,yz0+1.49),V(0,0,1),0.23));
-  Xh.add(pipe([V(CX,exTr,yz0+1.49),V(CX,exTr,L+0.55)],0.23,MAT.red,0.0));
-  Xh.add(flangeAt(V(CX,exTr,L+0.38),V(0,0,1),0.23));Xh.add(flangeAt(V(CX,exTr,L+0.55),V(0,0,1),0.23));
-  const sl=new THREE.Mesh(new THREE.CylinderGeometry(0.30,0.30,WT+0.06,40,1,true),mat(0x4b545e,.7,.5,{side:THREE.DoubleSide}));sl.rotation.x=Math.PI/2;sl.position.set(CX,Math.min(exTr,H-0.33),L+WT/2);sl.userData.wid='far';Xh.add(sl);
-  [L-0.03,L+WT+0.03].forEach(z=>{const t=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.03,10,40),MAT.flange);t.position.set(CX,Math.min(exTr,H-0.33),z);t.userData.wid='far';Xh.add(sh(t));});
+  Y.add(sh(cyl(V(CX,exTr,yz0+1.09),V(CX,exTr,yz0+1.49),0.29,MAT.green,36)));
+  Y.add(flangeAt(V(CX,exTr,yz0+1.49),V(0,0,1),0.28));
+  Xh.add(pipe([V(CX,exTr,yz0+1.49),V(CX,exTr,L+0.55)],0.28,MAT.red,0.0));
+  Xh.add(flangeAt(V(CX,exTr,L+0.38),V(0,0,1),0.28));Xh.add(flangeAt(V(CX,exTr,L+0.55),V(0,0,1),0.28));
+  const sl=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,WT+0.06,40,1,true),mat(0x4b545e,.7,.5,{side:THREE.DoubleSide}));sl.rotation.x=Math.PI/2;sl.position.set(CX,Math.min(exTr,H-0.42),L+WT/2);sl.userData.wid='far';Xh.add(sl);
+  [L-0.03,L+WT+0.03].forEach(z=>{const t=new THREE.Mesh(new THREE.TorusGeometry(0.37,0.03,10,40),MAT.flange);t.position.set(CX,Math.min(exTr,H-0.42),z);t.userData.wid='far';Xh.add(sh(t));});
   // existing Ruston exhaust opening in the far wall: closed with a blind flange (INTAKE & EXHAUST draft)
   (function(){const x=CX+1.5,y=1.75;const c=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.25,WT+0.06,36,1,true),mat(0x4b545e,.7,.5,{side:THREE.DoubleSide}));c.rotation.x=Math.PI/2;c.position.set(x,y,L+WT/2);c.userData.wid='far';Xh.add(sh(c));
     const bl=cyl(V(x,y,L-0.07),V(x,y,L-0.01),0.36,mat(0x8e99a3,.6,.4),40);bl.userData.wid='far';Xh.add(bl);const bf=flangeAt(V(x,y,L-0.04),V(0,0,-1),0.25);bf.userData.wid='far';Xh.add(bf);
@@ -5330,7 +5319,7 @@ function build(){
   const pin=(n,title,tag,text,pos,cls)=>pinsData.push({n,title,tag,text,pos,cls:cls||''});
   pin(1,'CAT 3612 engine · V12','CAD','Real CAT SIS model (serial 9RC00564, 2,533 kW @ 750 rpm). Mesh simplified for the browser.',V(CX+0.35,crank+1.55,ZSHIFT-1.2));
   pin(2,'Turbochargers (2)','PHOTO','Modelled on the reference render and site photos: snail scroll with its eye to the flywheel end, cast intake elbow, blanketed turbine housing, exhaust barrel facing up. Turbo CAD is not in the package, so these are stand-in shapes.',V(CX,crank+1.95,tZ));
-  pin(3,'New skid (from the PDF) — in a pit','DRAWING','S0553 skid drawing: 1,750 wide, 640 high U-trough (1,000 × 410), 220 mm legs with 440 × 190 pads. Length stretched for the CAT engine. It sits below the walkway, as the old Ruston skid does (site photos).',V(CX+1.12,-SINK*0.45,3.9));
+  pin(3,'Ruston skid (real size, from the PDF)','DRAWING','S0553 skid drawing, Configuration 1: 2,950 long (3,045 overall) × 1,750 wide, 640 high U-trough (1,000 × 410), 220 mm legs, 8 pads 440 × 190. The CAT engine (about 3.85 m long) is longer than this skid, so its front end overhangs the skid.',V(CX+1.12,CONC+0.5,3.2));
   pin(4,'Drive shaft + couplings','SKETCH','Passes through the partition wall to the transmission, as in your side view.',V(CX,crank+0.28,-0.12));
   pin(5,'Transmission — outside the room','SKETCH','Placed in the FWP room, beyond the wall, per the meeting. Make and size to be confirmed.',V(CX,crank+0.75,-1.15));
   pin(6,'Air filters (2 nos.)','SKETCH','On the platform in the FWP room. One line per turbo.',V(CX,turboY+0.62,-4.5));
@@ -5349,24 +5338,57 @@ function build(){
   pin(19,'Wiring harness along the block','PHOTO','Loom with clamps along the block side, with wire branches up to each cylinder head (site photo). Branch positions follow the photo rhythm — approximate.',V(CX+0.78,crank+0.30,ZSHIFT-1.6));
   pin(20,'Prelubrication pump','ASSUMED','Part 1W-0899, on the skid beside the engine with hoses to the block. Position assumed.',V(CX+0.88,crank-0.25,ZSHIFT-1.6));
   pin(21,'Speed sensor','ASSUMED','Magnetic speed sensor at the flywheel housing (7W-1145), wired into the harness. Position assumed.',V(CX+0.98,crank+0.45,ZSHIFT-2.96));
-  pin(22,'Pit + grating walkway','ASSUMED','The skid and engine sit in a pit; the walkway grating is level with the skid top, as in the old-engine site photos. Pit depth here is about 0.89 m (skid height) — to be measured on site.',V(CX+1.7,0.03,ZSHIFT-0.3));
-  /* ---- dimensions ---- */
+  pin(22,'Concrete base','ASSUMED','Concrete base on the basement floor, with the skid standing on it on its own 220 mm legs (meeting 5 Dec). The concrete height is a setting (Scene panel): the value on the handwritten sheets was not found, so it is a placeholder. The fence / walkway is left out for now.',V(CX+1.25,CONC*0.5,2.6));
+  /* ---- dimensions (all from the model itself, measured after the build) ---- */
   const dm=(a,b,txt,bad)=>dimsData.push({a,b,txt,bad:!!bad});
-  dm(V(0,0.03,L-0.02),V(W,0.03,L-0.02),`Room width ${W.toFixed(2)} m`);
-  dm(V(W-0.02,0.03,0),V(W-0.02,0.03,L),`Room length ${L.toFixed(2)} m`);
-  dm(V(W-0.02,0,L-0.02),V(W-0.02,H,L-0.02),`Room height ${H.toFixed(3)} m`);
-  dm(V(CX-1.35,0.03,0),V(CX-1.35,0.03,REAR),`Wall → engine rear ${REAR.toFixed(2)} m`);
-  dm(V(CX-1.35,0.03,REAR),V(CX-1.35,0.03,ZSHIFT+0.664),`Engine length ≈ ${(0.664+3.184).toFixed(2)} m`);
-  
-  dm(V(CX-0.875,0.03,L-0.9),V(CX+0.875,0.03,L-0.9),`Skid width 1,750 mm`);dm(V(CX+1.0,0.03,REAR+3.9),V(CX+1.0,0.03,L),`Front gap ${(L-REAR-3.9).toFixed(2)} m`);
-  const top=crank+2.134;dm(V(CX+0.9,top,ZSHIFT-1.6),V(CX+0.9,H,ZSHIFT-1.6),`Headroom above aftercooler ${(H-top).toFixed(2)} m`,(H-top)<0.2);
+  const topOf=ks=>{let m=-9;ks.forEach(k=>{if(G[k]){const b=new THREE.Box3().setFromObject(G[k]);m=Math.max(m,b.max.y);}});return m;};
+  const engTop=topOf(['engine','turbos']),pipeTop=topOf(['intake','exhaust','ygreen']);
+  const engFront=ZSHIFT+0.664,sz0=REAR-0.15,sz1=sz0+2.95,m2=v=>v.toFixed(2)+' m';
+  // room
+  dm(V(0,0.03,L-0.02),V(W,0.03,L-0.02),'Room width '+m2(W));
+  dm(V(W-0.02,0.03,0),V(W-0.02,0.03,L),'Engine room length '+m2(L));
+  dm(V(W-0.02,0,L-0.02),V(W-0.02,H,L-0.02),'Room height '+m2(H)+' (ceiling)');
+  dm(V(0.35,0.03,-WT),V(0.35,0.03,-WT-FWPL),'FWP room length '+m2(FWPL));
+  dm(V(W-0.5,0.03,0),V(W-0.5,0.03,-WT),'Wall '+m2(WT));
+  dm(V(CX-1.35,0.03,0),V(CX-1.35,0.03,REAR),'Wall → engine rear '+m2(REAR));
+  dm(V(CX-1.35,0.03,REAR),V(CX-1.35,0.03,engFront),'Engine length '+m2(engFront-REAR));
+  dm(V(CX+1.0,0.03,engFront),V(CX+1.0,0.03,L),'Engine front → far wall '+m2(L-engFront));
+  // skid + concrete
+  dm(V(CX+1.45,0.03,sz0),V(CX+1.45,0.03,sz1),'Skid length '+m2(2.95));
+  dm(V(CX+1.7,0.03,sz0-0.35),V(CX+1.7,0.03,sz1+0.35),'Concrete length '+m2(2.95+0.70));
+  dm(V(CX-1.225,0.03,sz0-0.5),V(CX+1.225,0.03,sz0-0.5),'Concrete width '+m2(2.45));
+  dm(V(CX-0.875,CONC+0.03,sz0-0.15),V(CX+0.875,CONC+0.03,sz0-0.15),'Skid width '+m2(1.75));
+  dm(V(CX-0.86,CONC+0.9,sz1),V(CX-0.86,CONC+0.9,engFront),'Engine overhangs skid '+m2(engFront-sz1),true);
+  if(CONC>0.02)dm(V(CX+1.3,0,sz0-0.3),V(CX+1.3,CONC,sz0-0.3),'Concrete height '+m2(CONC));
+  dm(V(CX+1.0,CONC,sz0),V(CX+1.0,CONC+0.885,sz0),'Skid height 0.885 m');
+  // vertical stack-up vs ceiling
+  dm(V(CX-1.25,0,ZSHIFT+0.2),V(CX-1.25,Math.min(engTop,H),ZSHIFT+0.2),'Engine + turbos top '+m2(engTop)+(engTop>H?' — over ceiling':''),engTop>H);
+  if(engTop>H)dm(V(CX-1.25,H,ZSHIFT+0.2),V(CX-1.25,engTop,ZSHIFT+0.2),'Engine over ceiling by '+m2(engTop-H),true);
+  dm(V(CX+1.6,0,3.0),V(CX+1.6,Math.min(pipeTop,H),3.0),'Pipes top '+m2(pipeTop)+(pipeTop>H?' — over ceiling':''),pipeTop>H);
+  if(pipeTop>H)dm(V(CX+1.6,H,3.0),V(CX+1.6,pipeTop,3.0),'Pipes over ceiling by '+m2(pipeTop-H),true);
+  const zp=(zo+bE+yz0)/2;dm(V(CX+tOff,exY-0.28,zp),V(CX+tOff,exY+0.28,zp),'Pipe Ø 22 in (559 mm)');
+  // ---- ESTIMATED heights (my assumptions, not from drawings / CAD) ----
+  {const de=(a,b,txt)=>dimsData.push({a,b,txt,est:true});
+   const yI=yIn+0.12+bI,pt=topOf(['turbos']),tt=topOf(['trans']);
+   de(V(CX-tOff-0.65,0,1.6),V(CX-tOff-0.65,pt,1.6),'Turbo top '+m2(pt)+' (shape estimated)');
+   de(V(CX+tOff+0.65,0,zo),V(CX+tOff+0.65,yEx+0.24,zo),'Turbo exhaust outlet '+m2(yEx+0.24)+' (estimated)');
+   de(V(CX-tOff-0.6,0,-2.8),V(CX-tOff-0.6,yI,-2.8),'Intake line centre '+m2(yI)+' (estimated)');
+   de(V(CX+tOff+0.6,0,yz0-0.2),V(CX+tOff+0.6,exY,yz0-0.2),'Exhaust line centre '+m2(exY)+' (estimated)');
+   de(V(CX+0.5,0,yz0+1.3),V(CX+0.5,exTr,yz0+1.3),'Y-joint / common line '+m2(exTr)+' (estimated)');
+   de(V(3.7,0,-3.2),V(3.7,platTop,-3.2),'Air-filter platform deck '+m2(platTop)+' (estimated)');
+   de(V(CX+0.9,0,-0.5),V(CX+0.9,tt,-0.5),'Transmission top '+m2(tt)+' (estimated)');
+   de(V(CX+1.5,0,sz1+0.25),V(CX+1.5,Math.max(CONC,0.001),sz1+0.25),'Concrete height '+m2(CONC)+' (placeholder)');
+   de(V(0.35,0,L-0.3),V(0.35,H,L-0.3),'Ceiling '+m2(H)+' (level not confirmed)');
+   ['turbos','intake','exhaust','ygreen','platform','trans','shaft'].forEach(k=>{if(G[k])estBoxes.push(new THREE.Box3().setFromObject(G[k]));});}
+  // ceiling outline (so you can see what goes through it)
+  [[V(0,H,0),V(W,H,0)],[V(W,H,0),V(W,H,L)],[V(W,H,L),V(0,H,L)],[V(0,H,L),V(0,H,0)]].forEach(a=>dimsData.push({a:a[0],b:a[1],txt:'',bad:true,plain:true}));
   /* initial placement of layers */
   applyStep(S.step,true);applyOptions();
 }
 /* ================= UI data ================= */
 const STEPS=[
  {t:'1 · Existing room',s:'Empty engine room + Ruston footprint',cap:['Existing engine room','The Ruston RK270 skid (3,045 × 1,750 mm) is removed. Room, partition wall and the openings to the FWP room are the starting point.'],layers:['room','ruston'],view:'iso'},
- {t:'2 · New skid + CAT 3612',s:'Fabricated skid · real CAT model',cap:['CAT 3612 on a new fabricated skid','Real CAT SIS geometry (V12, serial 9RC00564). The skid is a concept frame and now sits in a pit, below the grating walkway, like the old skid.'],layers:['room','skid','engine','turbos'],view:'iso'},
+ {t:'2 · New skid + CAT 3612',s:'Fabricated skid · real CAT model',cap:['CAT 3612 on a new fabricated skid','Real CAT SIS geometry (V12, serial 9RC00564). Real Ruston skid size on a concrete base, on its own 220 mm legs. The fence / walkway is left out for now.'],layers:['room','skid','engine','turbos'],view:'iso'},
  {t:'3 · Transmission outside the wall',s:'Drive shaft through the partition',cap:['Drive goes through the wall','The transmission stays in the next room. The drive shaft passes through the partition wall opening to the engine flywheel.'],layers:['room','skid','engine','turbos','trans','shaft'],view:'shaft'},
  {t:'4 · Air intake',s:'Platform · filters · straight lines',cap:['Air intake: filters on a raised platform','Two filters on the platform with a caged ladder. Two straight lines pass through the wall into the turbos.'],layers:['room','skid','engine','turbos','trans','shaft','platform','intake'],view:'wall'},
  {t:'5 · Exhaust + new Y-joint',s:'Two lines · green Y = new fabrication',cap:['Exhaust: two lines merge in a new Y-joint','The green Y-joint is the only new fabricated exhaust piece. One line continues to the common wall connection.'],layers:['room','skid','engine','turbos','trans','shaft','platform','intake','exhaust','ygreen'],view:'top'},
@@ -5397,18 +5419,18 @@ const ovEl=$('#ov');let pinEls=[],dimEls=[];
 function buildOverlay(){ovEl.innerHTML='';pinEls=[];dimEls=[];keysEl.innerHTML='';
   pinsData.forEach(p=>{const d=document.createElement('div');d.className='pin '+p.cls;d.textContent=p.n;d.title=p.title;d.onmouseenter=()=>hl(p.n,true);d.onmouseleave=()=>hl(p.n,false);d.onclick=()=>focusPin(p);ovEl.appendChild(d);pinEls.push(d);
     const k=document.createElement('div');k.className='key '+p.cls;k.innerHTML=`<div class="n">${p.n}</div><div><b>${p.title}<span class="tag t-${p.tag}">${p.tag}</span></b><i>${p.text}</i></div>`;k.onmouseenter=()=>hl(p.n,true);k.onmouseleave=()=>hl(p.n,false);k.onclick=()=>focusPin(p);k.style.cursor='pointer';keysEl.appendChild(k);p.key=k;});
-  dimsData.forEach(d=>{const e=document.createElement('div');e.className='dim'+(d.bad?' bad':'');e.textContent=d.txt;ovEl.appendChild(e);dimEls.push(e);});
+  dimsData.forEach(d=>{const e=document.createElement('div');e.className='dim'+(d.bad?' bad':'')+(d.est?' est':'');e.textContent=d.txt;ovEl.appendChild(e);dimEls.push(e);});
   const lg=document.createElement('div');lg.style.cssText='font-size:11px;color:#8da2b6;margin:10px 4px 0;line-height:1.5';lg.innerHTML='<b style="color:#c8d6e3">Data basis</b><br><span class="tag t-CAD">CAD</span> real CAT SIS geometry · <span class="tag t-DRAWING">DRAWING</span> project drawing · <span class="tag t-PHOTO">PHOTO</span> from site photos · <span class="tag t-SKETCH">SKETCH</span> your hand sketch &amp; meeting · <span class="tag t-ASSUMED">ASSUMED</span> to be confirmed · <span class="tag t-NEW">NEW</span> to fabricate';keysEl.appendChild(lg);
 }
 function hl(n,on){pinsData.forEach((p,i)=>{if(p.n===n){pinEls[i].classList.toggle('hl',on);p.key.classList.toggle('hl',on);}});}
 /* dimension lines */
 let dimLines=null;
 function drawDims(){if(dimLines){scene.remove(dimLines);dimLines.traverse(o=>o.geometry&&o.geometry.dispose());}
-  dimLines=new THREE.Group();dimsData.forEach(d=>{const col=d.bad?0xff6a5c:0x38c1e6;const m=new THREE.LineBasicMaterial({color:col,depthTest:false,transparent:true});m.renderOrder=20;
-    const g=new THREE.BufferGeometry().setFromPoints([d.a,d.b]);const l=new THREE.Line(g,m);l.renderOrder=20;dimLines.add(l);
+  dimLines=new THREE.Group();estBoxes.forEach(b=>{const h=new THREE.Box3Helper(b,0xffb020);h.material.depthTest=false;h.renderOrder=19;h.userData.est=true;dimLines.add(h);});dimsData.forEach(d=>{const col=d.est?0xffb020:d.bad?0xff6a5c:0x38c1e6;const m=new THREE.LineBasicMaterial({color:col,depthTest:false,transparent:true});m.renderOrder=20;
+    const g=new THREE.BufferGeometry().setFromPoints([d.a,d.b]);const l=new THREE.Line(g,m);l.renderOrder=20;l.userData.est=!!d.est;dimLines.add(l);
     const dir=d.b.clone().sub(d.a).normalize();const side=new THREE.Vector3().crossVectors(dir,V(0,1,0));if(side.lengthSq()<.01)side.set(1,0,0);side.normalize().multiplyScalar(.09);
-    [d.a,d.b].forEach(p=>{const t=new THREE.Line(new THREE.BufferGeometry().setFromPoints([p.clone().add(side),p.clone().sub(side)]),m);t.renderOrder=20;dimLines.add(t);});});
-  dimLines.visible=S.dims;scene.add(dimLines);}
+    (d.plain?[]:[d.a,d.b]).forEach(p=>{const t=new THREE.Line(new THREE.BufferGeometry().setFromPoints([p.clone().add(side),p.clone().sub(side)]),m);t.renderOrder=20;t.userData.est=!!d.est;dimLines.add(t);});});
+  dimLines.visible=S.dims||S.est;dimLines.children.forEach(c=>c.visible=c.userData.est?S.est:S.dims);scene.add(dimLines);}
 /* ================= steps / layers ================= */
 function gotoStep(i,withView){curStep=i;S.step=i;applyStep(i,false);if(withView)gotoView(STEPS[i].view,i===5?1.1:1.4);}
 function applyStep(i,instant){const st=STEPS[i];Object.keys(G).forEach(k=>{if(k==='ceil')return;const on=st.layers.includes(k);const g=G[k];if(on&&!g.visible&&!instant){g.userData.drop=0;g.position.y=0.5;}g.visible=(k==='room')?S.room:(k==='ground')?true:(k==='elec')?(on&&S.elec):on;});
@@ -5416,7 +5438,7 @@ function applyStep(i,instant){const st=STEPS[i];Object.keys(G).forEach(k=>{if(k=
   G.ruston.visible=S.rus||st.layers.includes('ruston');
   STEPS.forEach((s,k)=>s.btn.classList.toggle('on',k===i));
   $('#cap b').textContent=st.cap[0];$('#cap span').textContent=st.cap[1];$('#dtitle').textContent=st.t.split(' · ').slice(1).join(' · ');$('#dnum').textContent='STEP '+(i+1)+' OF '+STEPS.length;}
-function applyOptions(){pinEls.forEach(e=>e.style.display=S.pins?'':'none');dimEls.forEach(e=>e.style.display=S.dims?'':'none');if(dimLines)dimLines.visible=S.dims;
+function applyOptions(){pinEls.forEach(e=>e.style.display=S.pins?'':'none');dimEls.forEach((e,i)=>{const d=dimsData[i];e.style.display=(d&&d.est?S.est:S.dims)?'':'none';});if(dimLines){dimLines.visible=S.dims||S.est;dimLines.children.forEach(c=>c.visible=c.userData.est?S.est:S.dims);}
   if(G.ruston)G.ruston.visible=S.rus||STEPS[curStep].layers.includes('ruston');applyWalls();}
 function applyWalls(){if(G.exhaust)G.exhaust.children.forEach(o=>{if(o.userData.wid==='far')o.visible=S.room&&S.wl.far;});if(!G.room)return;G.room.visible=S.room;G.room.children.forEach(o=>{const w=o.userData.wid;if(w)o.visible=!!S.wl[w];});}
 /* ================= camera tween ================= */
@@ -5482,16 +5504,19 @@ const wire=(id,key)=>$(id).onchange=e=>{S[key]=e.target.checked;applyOptions();}
 wire('#o-pins','pins');$('#o-elec').onchange=e=>{S.elec=e.target.checked;applyStep(curStep,true);};wire('#o-rus','rus');wire('#o-flow','flow');wire('#o-run','run');
 $('#o-room').onchange=e=>{S.room=e.target.checked;applyOptions();syncUI();};$('#w-ceil').onchange=e=>{S.wl.ceil=e.target.checked;applyWalls();};
 $('#o-pins').onchange=e=>{S.pins=e.target.checked;applyOptions();syncUI();};
-$('#gnd').oninput=e=>{S.gnd=e.target.value/100;applyGround();syncUI();};
+let _ct=null;$('#conc').oninput=e=>{S.conc=e.target.value/100;$('#concv').textContent=S.conc.toFixed(2)+' m';clearTimeout(_ct);_ct=setTimeout(()=>{rebuildAll();applyStep(curStep,true);},120);};
+function fitMsg(){const f=$('#fitv');if(!f)return;const top=n=>{let m=-9;n.forEach(k=>{if(G[k]){const b=new THREE.Box3().setFromObject(G[k]);m=Math.max(m,b.max.y);}});return m;};
+  const e=top(['engine','turbos']),p=top(['intake','exhaust','ygreen']);const d=v=>v<=H?('ok, '+(H-v).toFixed(2)+' m below'):('over by '+(v-H).toFixed(2)+' m');
+  f.innerHTML='Engine + turbos top '+e.toFixed(2)+' m · '+d(e)+' ceiling<br>Pipes top '+p.toFixed(2)+' m · '+d(p)+' ceiling<br>Ceiling '+H.toFixed(2)+' m';}
 function setWalls(m){S.wmode=m;S.walls=m==='solid'?'solid':'glass';const on=m!=='hidden';['partition','far','left','right','fwp'].forEach(k=>S.wl[k]=on);applyWalls();syncUI();}
 document.querySelectorAll('#wseg button').forEach(b=>b.onclick=()=>setWalls(b.dataset.w));
-$('#d-room').onclick=()=>{S.room=!S.room;applyOptions();syncUI();};$('#d-pins').onclick=()=>{S.pins=!S.pins;applyOptions();syncUI();};
+$('#d-room').onclick=()=>{S.room=!S.room;applyOptions();syncUI();};$('#d-pins').onclick=()=>{S.pins=!S.pins;applyOptions();syncUI();};$('#d-dims').onclick=()=>{S.dims=!S.dims;applyOptions();syncUI();};$('#d-est').onclick=()=>{S.est=!S.est;applyOptions();syncUI();};$('#o-est').onchange=e=>{S.est=e.target.checked;applyOptions();syncUI();};$('#o-dims').onchange=e=>{S.dims=e.target.checked;applyOptions();syncUI();};
 $('#d-mesh').onclick=()=>{S.gnd=0;applyGround();syncUI();};$('#d-solid').onclick=()=>{S.gnd=1;applyGround();syncUI();};
-function syncUI(){const g=S.gnd||0;$('#o-room').checked=S.room;$('#o-pins').checked=S.pins;$('#d-room').classList.toggle('on',S.room);$('#d-pins').classList.toggle('on',S.pins);
-  $('#d-mesh').classList.toggle('on',g<0.5);$('#d-solid').classList.toggle('on',g>=0.5);$('#gnd').value=Math.round(g*100);
+function syncUI(){const g=S.gnd||0;$('#o-room').checked=S.room;$('#o-pins').checked=S.pins;$('#d-room').classList.toggle('on',S.room);$('#d-pins').classList.toggle('on',S.pins);$('#d-dims').classList.toggle('on',S.dims);$('#d-est').classList.toggle('on',S.est);$('#o-est').checked=S.est;$('#o-dims').checked=S.dims;
+  $('#d-mesh').classList.toggle('on',g<0.5);$('#d-solid').classList.toggle('on',g>=0.5);$('#conc').value=Math.round(S.conc*100);$('#concv').textContent=S.conc.toFixed(2)+' m';fitMsg();
   document.querySelectorAll('#wseg button').forEach(b=>b.classList.toggle('on',b.dataset.w===S.wmode));}
 $('#speed').oninput=e=>{S.speed=+e.target.value;$('#spv').textContent=S.speed.toFixed(1)+'×';};
-function rebuildAll(){build();buildOverlay();drawDims();setupFlows();applyOptions();applyGround();}
+function rebuildAll(){build();buildOverlay();drawDims();setupFlows();applyOptions();applyGround();fitMsg();}
 /* ================= render loop ================= */
 function resize(){const r=$('#stage').getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}
 window.addEventListener('resize',resize);
@@ -5511,7 +5536,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   renderer.render(scene,camera);
   // overlay
   if(S.pins){pinsData.forEach((p,i)=>{const q=project(p.pos);const el=pinEls[i];const vis=q.z<1&&isPinVisible(p.n);el.style.visibility=vis?'visible':'hidden';el.style.left=q.x+'px';el.style.top=q.y+'px';});}
-  if(S.dims){dimsData.forEach((d,i)=>{const m=d.a.clone().add(d.b).multiplyScalar(.5);const q=project(m);dimEls[i].style.visibility=q.z<1?'visible':'hidden';dimEls[i].style.left=q.x+'px';dimEls[i].style.top=q.y+'px';});}
+  if(S.dims||S.est){dimsData.forEach((d,i)=>{if(!(d.est?S.est:S.dims))return;const m=d.a.clone().add(d.b).multiplyScalar(.5);const q=project(m);dimEls[i].style.visibility=q.z<1?'visible':'hidden';dimEls[i].style.left=q.x+'px';dimEls[i].style.top=q.y+'px';});}
 }
 function isPinVisible(n){const L=STEPS[curStep].layers;const map={1:'engine',2:'turbos',3:'skid',4:'shaft',5:'trans',6:'platform',7:'platform',8:'intake',9:'exhaust',10:'ygreen',11:'exhaust',12:'ruston',13:'exhaust',14:'elec',15:'elec',16:'elec',17:'elec',18:'elec',19:'elec',20:'elec',21:'elec',22:'skid'};const k=map[n];if(k==='ruston')return G.ruston&&G.ruston.visible;if(k==='elec')return S.elec&&L.includes('elec');return L.includes(k);}
 /* ================= start ================= */
@@ -5523,12 +5548,14 @@ if(HP.has('step')){gotoStep(+HP.get('step'),false);}
 if(HP.has('view')){const v=VIEWS[HP.get('view')];camera.position.set(...v.p);controls.target.set(...v.t);camera.fov=v.fov||30;camera.updateProjectionMatrix();}
 if(HP.has('room')){S.room=true;applyOptions();}
 if(HP.has('noroom')){S.room=false;applyOptions();}
-if(HP.has('gnd')){S.gnd=+HP.get('gnd')/100;applyGround();}
+if(HP.has('conc')){S.conc=Math.max(0,Math.min(3,+HP.get('conc')));rebuildAll();applyStep(curStep,true);syncUI();}
 if(HP.has('imm'))setImm(true);
 if(HP.has('walls'))setWalls(HP.get('walls'));
 if(HP.has('open'))$('#drawer').classList.add('open');
 if(HP.has('pins')){S.pins=true;$('#o-pins').checked=true;applyOptions();}
 
+if(HP.has('dims')){S.dims=true;applyOptions();}
+if(HP.has('est')){S.est=true;applyOptions();syncUI();}
 if(HP.has('rus')){S.rus=true;$('#o-rus').checked=true;applyOptions();}
 
 applyOptions();syncUI();setPlayUI(false);
