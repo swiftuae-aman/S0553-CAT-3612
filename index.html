@@ -5494,7 +5494,7 @@ function srcFor(d){const t=d.txt||'';const R=[
  [/^(Room width|Engine room length|Room height|FWP room length|Ceiling)/,'PLAN','Room plan image you sent (470 × 780 × 391.5 cm). Not confirmed on site; the level the height is measured from is unknown.'],
  [/^Wall 0/,'ASSUMED','My assumption. Wall thickness is not in any file.'],
  [/^Wall → engine rear/,'PLAN','Room plan image: rear gap 120 cm.'],
- [/^Engine length/,'CAD','From the CAT 3D model of the engine (CAT SIS, serial 9RC00564). The CAT drawing (sheet A) has no total length printed, so I measured the drawing to scale: about 3.8 to 3.9 m. Both agree within about 5 cm. CAT should still confirm the exact number.'],
+ [/^Engine length/,'CAD','From the CAT 3D model of the engine (CAT SIS, serial 9RC00564). The CAT drawing (sheet A) has no total length printed, so I measured the drawing to scale: about 3.8 to 3.9 m. Both agree within about 5 cm. But the room plan image implies 3.99 m (780 − 120 rear gap − 261 front gap), about 14 cm longer. CAT or the site team should confirm the exact number.'],
  [/^Engine front → far wall/,'CALC','Room length − rear gap − engine length. The plan image says 2.61 m.'],
  [/^Skid 0\.885/,'CALC','25 shim + 220 legs + 640 body, from '+SK],
  [/^(Skid length|Skid width|Trough|Rail|Skid body|Legs|Pad|Between leg)/,'DRAWING',SK],
