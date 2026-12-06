@@ -5204,20 +5204,6 @@ function build(){
     X.add(cyl(V(CX,crank,zc+0.575),V(CX,crank,zc+0.72),0.10,MAT.steel,24)); // input stub
     // lifting eyes
     [[-1,1],[1,1]].forEach(a=>{const e=new THREE.Mesh(new THREE.TorusGeometry(0.06,0.018,10,20),MAT.yellow);e.position.set(CX+a[0]*0.42,crank+0.64,zc);X.add(sh(e));});
-    // fire water pump (ESTIMATED: the meeting sketch shows a pump beside the shaft in this room; make, size and position are my assumption)
-    {const red=mat(0xa82a22,.3,.45),dk=mat(0x2d343b,.6,.5),conc2=mat(0x8c9196,0,.95);const yP=0.95,zP=zc,xs=CX+0.525;
-     X.add(box(1.15,0.38,0.86,conc2,3.55,0.19,zP));
-     X.add(box(1.0,0.07,0.7,dk,3.55,0.415,zP));
-     const gs=cyl(V(xs,yP,zP),V(3.32,yP,zP),0.05,MAT.steel,16);X.add(gs);
-     X.add(box(0.3,0.26,0.26,MAT.steel,3.17,yP,zP));
-     X.add(cyl(V(3.3,yP,zP),V(3.6,yP,zP),0.13,red,28));
-     X.add(cyl(V(3.55,yP,zP),V(4.0,yP,zP),0.31,red,36));
-     X.add(cyl(V(4.0,yP,zP),V(4.1,yP,zP),0.2,red,28));
-     [[3.4],[3.8]].forEach(a=>X.add(box(0.16,yP-0.45,0.4,red,a[0],0.45+(yP-0.45)/2-0.02,zP)));
-     X.add(pipe([V(4.05,yP,zP),V(W-0.1,yP,zP)],0.15,red,0.0));X.add(flangeAt(V(W-0.12,yP,zP),V(1,0,0),0.15));X.add(flangeAt(V(4.1,yP,zP),V(1,0,0),0.15));
-     X.add(pipe([V(3.78,yP+0.28,zP),V(3.78,2.2,zP),V(W-0.1,2.2,zP)],0.115,red,0.0));X.add(flangeAt(V(W-0.12,2.2,zP),V(1,0,0),0.115));X.add(flangeAt(V(3.78,1.55,zP),V(0,1,0),0.115));
-     const dial=cyl(V(3.78,1.8,zP-0.12),V(3.78,1.8,zP-0.17),0.06,mat(0xf1f3f4,.2,.4),24);X.add(dial);X.add(cyl(V(3.78,1.8,zP),V(3.78,1.8,zP-0.12),0.012,MAT.steel,8));
-     spinners.push({o:gs,axis:'y',w:0});}
     X.userData={zc,front:zc+0.72};
   })();
   const D=layer('shaft');
@@ -5455,7 +5441,6 @@ function build(){
   pin(3,'Ruston skid (real size, from the PDF)','DRAWING','S0553 skid drawing, Configuration 1: 2,950 long (3,045 overall) × 1,750 wide, 640 high U-trough (1,000 × 410), legs about 215 mm incl. shim (Pradeep sketch; Lokesh drawing says 245 mm), 8 pads 440 × 190. The CAT engine (about 3.85 m long) is longer than this skid, so its front end overhangs the skid.',V(CX+1.12,CONC+0.5,3.2));
   pin(4,'Drive shaft + couplings','SKETCH','Passes through the partition wall to the transmission, as in your side view.',V(CX,crank+0.28,-0.12));
   pin(5,'Transmission — outside the room','SKETCH','Placed in the FWP room, beyond the wall, per the meeting. Make and size to be confirmed.',V(CX,crank+0.75,-1.15));
-  pin(23,'Fire water pump (estimated)','ASSUMED','Pump driven through the transmission, beside the shaft as in the meeting sketch (page 3: pump at the wall corner). Make, size and position are my assumption.',V(3.78,1.6,-1.15));
   pin(6,'Air filters (2 nos.)','SKETCH','On the platform in the FWP room. One line per turbo.',V(CX,turboY+0.62,-4.5));
   pin(7,'Platform + ladder (raised)','ASSUMED','Deck set to the intake height so the blue lines run straight. Ladder has a safety cage.',V(0.55,platTop*0.55,-4.5));
   pin(8,'Intake lines — straight','SKETCH','Straight blue lines through the wall sleeves, then an elbow down onto each upward-facing compressor inlet.',V(CX-tOff,turboY+0.25,0.0));
@@ -5536,7 +5521,6 @@ function build(){
    de(V(CX+0.5,0,yz0+1.3),V(CX+0.5,exTr,yz0+1.3),'Y-joint / common line '+m2(exTr)+' (estimated)');
    de(V(3.7,0,-3.2),V(3.7,platTop,-3.2),'Air-filter platform deck '+m2(platTop)+' (estimated)');
    de(V(CX+0.9,0,-0.5),V(CX+0.9,tt,-0.5),'Transmission top '+m2(tt)+' (estimated)');
-   de(V(4.3,0,-0.55),V(4.3,0.95,-0.55),'Fire water pump centre 0.95 m (position and size estimated)');
    de(V(0.35,0,L-0.3),V(0.35,H,L-0.3),'Ceiling '+m2(H)+' above fence level (to be confirmed)');
    ['turbos','intake','exhaust','ygreen','platform','trans','shaft'].forEach(k=>{if(G[k])estBoxes.push(new THREE.Box3().setFromObject(G[k]));});}
   // ceiling outline (so you can see what goes through it)
@@ -5593,7 +5577,7 @@ let dimLines=null;
 const SK='S0553 - RUSTON ENGINE SKID.pdf (Lokesh L, 16-Nov-26)',HAND='ISOMETRIC - HAND DRAWN.pdf / SIDE & TOP VIEW - HAND DRAWN.pdf (general direction only)',CATS='CAT sheets 246-5733 (2465733A–I.pdf)';
 const DOCBASE='https://github.com/swiftuae-aman/S0553-CAT-3612/blob/main/docs/';
 const DOCS={skid:['Ruston skid drawing (Lokesh L, 16-Nov-26)','Ruston_skid_S0553.pdf'],A:['CAT 246-5733 · A · right side view','CAT_246-5733_A_right-side-view.pdf'],B:['CAT 246-5733 · B · front view','CAT_246-5733_B_front-view.pdf'],C:['CAT 246-5733 · C · left side view','CAT_246-5733_C_left-side-view.pdf'],D:['CAT 246-5733 · D · rear view','CAT_246-5733_D_rear-view.pdf'],E:['CAT 246-5733 · E · top view','CAT_246-5733_E_top-view.pdf'],F:['CAT 246-5733 · F · footprint','CAT_246-5733_F_footprint.pdf'],G:['CAT 246-5733 · G · exhaust + air inlet details','CAT_246-5733_G_exhaust-and-air-inlet-details.pdf'],H:['CAT 246-5733 · H · air cleaner details','CAT_246-5733_H_air-cleaner-details.pdf'],I:['CAT 246-5733 · I · parts list','CAT_246-5733_I_parts-list.pdf'],iso:['Hand-drawn isometric','Hand_drawn_isometric.pdf'],side:['Hand-drawn side + top view','Hand_drawn_side_and_top_view.pdf'],plan:['Engine room plan image (470 × 780 × 391.5 cm)','Engine_room_plan_470x780x391.jpg'],meet:['Meeting 5 Dec 2026 · transcript','Meeting_5Dec2026_transcript.md'],meet6:['Meeting 6 Dec 2026 · transcript','Meeting_6Dec2026_transcript.txt'],prad:['Pradeep site sketches 6 Dec 2026 (9 pages)','Pradeep_site_sketches_6Dec2026.pdf']};
-const DOCMAP=[[/^Fire water pump/,['prad']],[/^(Concrete|Crank centre above concrete|Sump hole)/,['prad','meet6']],[/^Legs/,['skid','prad']],[/^(Room width|Engine room length|Room height|FWP room length|Ceiling|Wall → engine rear|Engine front)/,['plan']],
+const DOCMAP=[[/^(Concrete|Crank centre above concrete|Sump hole)/,['prad','meet6']],[/^Legs/,['skid','prad']],[/^(Room width|Engine room length|Room height|FWP room length|Ceiling|Wall → engine rear|Engine front)/,['plan']],
  [/^Engine length/,['A','E']],[/^(Skid length|Skid width|Trough|Rail|Skid body|Legs|Pad|Between leg|Skid \d+ mm)/,['skid']],
  [/^(Engine overhangs|Skid end beyond)/,['skid','A']],[/^Skid top/,['A']],[/^(Crank → engine|ENGINE ONLY|Engine \+ turbos)/,['A','C']],
  [/^Pipes (top|over)/,['iso','side']],[/^Pipe Ø/,['meet','G']],[/^Turbo top/,['A','C','D','E']],[/^Turbo exhaust/,['G','D']],
@@ -5623,8 +5607,7 @@ function srcFor(d){const t=d.txt||'';const R=[
  [/^Pipes (top|over)/,'ESTIMATED','My routing heights. '+HAND],
  [/^Pipe Ø 22/,'MEETING','Meeting 5 Dec (acec612c-3612_chsnges.md). Sheet 2465733G: exhaust flange Ø555 mm, bore about Ø455 mm.'],
  [/^(Turbo top)/,'ESTIMATED','Turbo shape from site photos. CAT sheets A/C (2465733A/C.pdf): highest point 2,436 mm above the crank.'],
- [/^(Turbo exhaust outlet|Intake line|Exhaust line|Y-joint|Air-filter platform|Transmission top)/,'ESTIMATED','My estimate. '+HAND],
- [/^Fire water pump/,'ESTIMATED','My estimate. Pradeep page 3 shows a pump at the wall corner next to the shaft, with no size or position. Make, size and position are not known.']];
+ [/^(Turbo exhaust outlet|Intake line|Exhaust line|Y-joint|Air-filter platform|Transmission top)/,'ESTIMATED','My estimate. '+HAND]];
  for(const r of R)if(r[0].test(t))return [r[1],r[2]];return ['ASSUMED','Source not recorded'];}
 let dimSel=-1,dimHov=-1;
 function dimShow(){const act=dimHov>=0?dimHov:dimSel;dimEls.forEach((e,i)=>{const d=dimsData[i];const on=i===dimSel;e.classList.toggle('full',on);e.classList.toggle('hov',i===dimHov&&!on);const t=d.txt?(on?d.txt+'  ·  '+d.tag:d.n):'';if(e.textContent!==t)e.textContent=t;});
@@ -5641,7 +5624,7 @@ function dimCard(){let c=document.getElementById('dcard');if(!c){c=document.crea
    (docs.length?'<div class="dd"><em>Open the document</em>'+docs.map(k=>'<a href="'+DOCBASE+encodeURIComponent(DOCS[k][1])+'" target="_blank" rel="noopener">'+DOCS[k][0]+' ↗</a>').join('')+'</div>':'<div class="dd"><em>No document: '+(d.tag==='CALC'?'calculated from other dimensions':'not taken from a file')+'</em></div>')+
    '<div class="nav"><button data-nav="-1" aria-label="Previous dimension">‹</button><span>'+pos+' of '+vis.length+'</span><button data-nav="1" aria-label="Next dimension">›</button></div>';
   c.scrollTop=0;c.classList.add('show');}
-const DPUR=[[/^Room width/,'Width of the engine room'],[/^Engine room length/,'Length of the engine room'],[/^Room height/,'Fence level to ceiling height'],[/^Fire water pump/,'Pump driven by the transmission (new in the room)'],[/^FWP room/,'Length of the next room (transmission and air filters)'],[/^Wall 0/,'Wall thickness drawn in the 3D'],[/^Wall → engine/,'Gap from partition wall to engine rear'],[/^Engine length/,'Engine length, rear to front'],[/^Engine front/,'Space in front of the engine'],[/^Skid length/,'Skid length'],[/^Concrete (length|width)/,'Concrete base size under the skid'],[/^Skid width/,'Skid width'],[/^Engine overhangs/,'Engine sticking out past the skid'],[/^Trough width/,'Open channel width in the skid'],[/^Rail/,'Raised side rail of the skid'],[/^Trough depth/,'Channel depth in the skid'],[/^Skid body/,'Skid body height'],[/^Sump hole/,'Cut-out in the skid floor for the oil pan'],[/^Crank centre above concrete/,'Crank centre above the concrete top (must match the Ruston shaft)'],[/^Legs/,'Skid legs and shim'],[/^Pad/,'Skid leg pad'],[/^Between leg/,'Distance between leg rows'],[/^Concrete height/,'Concrete block height, basement floor to top'],[/^Concrete top/,'Concrete top above the fence (walkway) level'],[/^Concrete/,'Concrete base size'],[/^Skid \d+ mm/,'Skid height with legs'],[/^Skid top/,'Crank centre above skid top'],[/^Crank → engine/,'Engine height above crank centre'],[/^ENGINE ONLY/,'Whole engine height, without turbos and pipes'],[/^Engine top above/,'Engine top above floor'],[/^Crank centre above/,'Crank centre above floor'],[/^Engine top → ceiling/,'Space left under the ceiling'],[/^Engine \+ turbos/,'Highest point of engine + turbos'],[/^Engine over/,'Engine through the ceiling'],[/^Pipes top/,'Highest point of the pipes'],[/^Pipes over/,'Pipes through the ceiling'],[/^Pipe Ø/,'Exhaust pipe diameter'],[/^Turbo top/,'Top of the turbochargers'],[/^Turbo exhaust/,'Turbo exhaust outlet height'],[/^Intake line/,'Air intake pipe height'],[/^Exhaust line/,'Exhaust pipe height'],[/^Y-joint/,'Y-joint / common exhaust height'],[/^Air-filter/,'Air-filter platform deck'],[/^Transmission/,'Transmission top'],[/^Ceiling/,'Ceiling height']];
+const DPUR=[[/^Room width/,'Width of the engine room'],[/^Engine room length/,'Length of the engine room'],[/^Room height/,'Fence level to ceiling height'],[/^FWP room/,'Length of the next room (transmission and air filters)'],[/^Wall 0/,'Wall thickness drawn in the 3D'],[/^Wall → engine/,'Gap from partition wall to engine rear'],[/^Engine length/,'Engine length, rear to front'],[/^Engine front/,'Space in front of the engine'],[/^Skid length/,'Skid length'],[/^Concrete (length|width)/,'Concrete base size under the skid'],[/^Skid width/,'Skid width'],[/^Engine overhangs/,'Engine sticking out past the skid'],[/^Trough width/,'Open channel width in the skid'],[/^Rail/,'Raised side rail of the skid'],[/^Trough depth/,'Channel depth in the skid'],[/^Skid body/,'Skid body height'],[/^Sump hole/,'Cut-out in the skid floor for the oil pan'],[/^Crank centre above concrete/,'Crank centre above the concrete top (must match the Ruston shaft)'],[/^Legs/,'Skid legs and shim'],[/^Pad/,'Skid leg pad'],[/^Between leg/,'Distance between leg rows'],[/^Concrete height/,'Concrete block height, basement floor to top'],[/^Concrete top/,'Concrete top above the fence (walkway) level'],[/^Concrete/,'Concrete base size'],[/^Skid \d+ mm/,'Skid height with legs'],[/^Skid top/,'Crank centre above skid top'],[/^Crank → engine/,'Engine height above crank centre'],[/^ENGINE ONLY/,'Whole engine height, without turbos and pipes'],[/^Engine top above/,'Engine top above floor'],[/^Crank centre above/,'Crank centre above floor'],[/^Engine top → ceiling/,'Space left under the ceiling'],[/^Engine \+ turbos/,'Highest point of engine + turbos'],[/^Engine over/,'Engine through the ceiling'],[/^Pipes top/,'Highest point of the pipes'],[/^Pipes over/,'Pipes through the ceiling'],[/^Pipe Ø/,'Exhaust pipe diameter'],[/^Turbo top/,'Top of the turbochargers'],[/^Turbo exhaust/,'Turbo exhaust outlet height'],[/^Intake line/,'Air intake pipe height'],[/^Exhaust line/,'Exhaust pipe height'],[/^Y-joint/,'Y-joint / common exhaust height'],[/^Air-filter/,'Air-filter platform deck'],[/^Transmission/,'Transmission top'],[/^Ceiling/,'Ceiling height']];
 function dimPurpose(t){for(const r of DPUR)if(r[0].test(t))return r[1];return '';}
 function dimPick(i){dimSel=(dimSel===i)?-1:i;dimShow();dimCard();}
 const isUnc=d=>!!d.est||(d.txt&&['ESTIMATED','ASSUMED','PLACEHOLDER'].includes(d.tag||srcFor(d)[0]));
@@ -5793,7 +5776,7 @@ const CH_OFFLINE=[
  [/room|height|ceiling|wall|width/i,q=>/engine|pump|transmission/i.test(q)?null:dBlock([/^Room width/,/^Engine room length/,/^Room height/,/^FWP room/,/^Ceiling/],'The height is measured from the fence (walkway) level, not from the basement floor.')],
  [/engine|how (long|big|tall)|length|size/i,()=>dBlock([/^Engine length/,/^Crank → engine/,/^ENGINE ONLY/,/^Engine top above/,/^Engine \+ turbos/])],
  [/electr|panel|terminal|starter|starting|cable|wiring|control box/i,()=>pinsData.filter(p=>p.n>=14&&p.n<=21).map(p=>'• '+p.title+' ('+p.tag+'): '+String(p.text).slice(0,160)).join('\n')],
- [/fire water|pump|transmission|gearbox|next room/i,()=>dBlock([/^Fire water pump/,/^Transmission top/,/^FWP room/])]
+ [/fire water|pump|transmission|gearbox|next room/i,()=>dBlock([/^Transmission top/,/^FWP room/])]
 ];
 function chatSearch(q){const w=q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>2&&!['the','and','what','how','are','does','this','that','with','for','from','where','which','about'].includes(x));if(!w.length)return null;
   const sc=[];dimsData.forEach(d=>{if(!d.txt)return;const t=(d.txt+' '+d.src).toLowerCase();let n=0;w.forEach(x=>{if(t.includes(x))n++;});if(n)sc.push([n,'• '+d.txt+' ('+d.tag+')']);});
