@@ -1,0 +1,47 @@
+// Vercel serverless function: POST /api/chat
+// The OpenRouter key is read from the Vercel environment variable OPENROUTER_API_KEY (never from this repository).
+// Optional variables: MODEL (default anthropic/claude-3.5-haiku), ALLOWED_ORIGINS (comma list, extra allowed page addresses).
+const hits = new Map(); // best-effort rate limit per instance: 20 questions per minute per visitor
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) return res.status(503).json({ error: 'AI is not configured' });
+
+  const origin = req.headers.origin || '';
+  const host = req.headers.host || '';
+  const extra = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+  const sameSite = origin && new URL(origin).host === host;
+  if (!(sameSite || extra.includes(origin))) return res.status(403).json({ error: 'Origin not allowed' });
+
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter(t => now - t < 60000);
+  if (list.length >= 20) return res.status(429).json({ error: 'Too many questions, wait a minute' });
+  list.push(now); hits.set(ip, list);
+
+  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  const msgs = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
+  const size = msgs.reduce((n, m) => n + String(m.content || '').length, 0);
+  if (!msgs.length || size > 40000) return res.status(413).json({ error: 'Request too large' });
+
+  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + key,
+      'HTTP-Referer': origin || ('https://' + host),
+      'X-Title': 'S0553 3D plan assistant'
+    },
+    body: JSON.stringify({
+      model: process.env.MODEL || 'anthropic/claude-3.5-haiku', // fixed on the server, the page cannot pick a dearer model
+      messages: msgs.map(m => ({ role: ['system', 'user', 'assistant'].includes(m.role) ? m.role : 'user', content: String(m.content || '') })),
+      max_tokens: 500,
+      temperature: 0.2
+    })
+  });
+  const text = await r.text();
+  res.status(r.status).setHeader('Content-Type', 'application/json').send(text);
+};
