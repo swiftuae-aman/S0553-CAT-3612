@@ -5,12 +5,12 @@ The 3D page already has an assistant bubble. It works **without any key**: it an
 To let it use an AI model through OpenRouter, the key must **not** be written in `index.html` or anywhere in this repository (the repository is public, so anyone could copy it).
 
 ## Recommended on Vercel (this site is already deployed there)
-1. The file `api/chat.js` in this repo is a Vercel function. Vercel deploys it automatically with the page, at `/api/chat`.
+1. The file `api/chat.js` in this repo is a Vercel function. Vercel deploys it automatically with the page, at `/api/ask`.
 2. In Vercel: open the project, Settings, Environment Variables. Add `OPENROUTER_API_KEY` with your key (tick Production). Optional: `MODEL` (for example `anthropic/claude-3.5-haiku`).
 3. Redeploy once (Deployments, Redeploy) so the variable is picked up.
 4. In OpenRouter, give that key a small credit limit (for example 5 USD).
 
-The page calls `/api/chat` on its own address, Vercel adds the key on the server, and the key is never in the browser or on GitHub. If the function or the variable is missing, the assistant quietly answers from the numbers in the page.
+The page calls `/api/ask` on its own address, Vercel adds the key on the server, and the key is never in the browser or on GitHub. If the function or the variable is missing, the assistant quietly answers from the numbers in the page.
 
 ## Other option: a Cloudflare Worker that holds the key
 1. Create a free Cloudflare account and a Worker. Paste `worker/openrouter-proxy.js` into it.

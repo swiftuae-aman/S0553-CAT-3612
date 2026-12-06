@@ -5765,7 +5765,7 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return
 
 /* ================= project assistant ================= */
 /* No API key is stored in this file. To use an AI model, set CHAT_PROXY to your own small server (see docs/CHATBOT_SETUP.md); the key lives only there. */
-const CHAT_PROXY='/api/chat';   // Vercel function in /api/chat.js; the key is a Vercel environment variable, not in this file
+const CHAT_PROXY='/api/ask';   // Vercel function in /api/chat.js; the key is a Vercel environment variable, not in this file
 let chDead=true,chProbed=false;   // becomes false only when /api/chat answers and has a key
 function chProbe(){if(!CHAT_PROXY||!/^https?:/.test(location.protocol)){chModeUI();return;}fetch(CHAT_PROXY,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{chDead=!(j&&j.ok&&j.configured);chProbed=true;chModeUI();}).catch(()=>{chDead=true;chModeUI();});}
 const CHAT_MODEL_DEFAULT='anthropic/claude-3.5-haiku';
@@ -5810,8 +5810,8 @@ function chModeUI(){const m=chMode();$('#cmode').textContent=m==='offline'?'Offl
 function chAdd(cls,html){const d=document.createElement('div');d.className='cm '+cls;d.innerHTML=html;$('#cmsgs').appendChild(d);$('#cmsgs').scrollTop=1e9;return d;}
 async function chAI(q){const body={messages:[{role:'system',content:chatSystem()}].concat(chHist.slice(-8),[{role:'user',content:q}])};let url,hd={'Content-Type':'application/json'};
   if(chMode()==='proxy'){url=CHAT_PROXY;}else{url='https://openrouter.ai/api/v1/chat/completions';hd.Authorization='Bearer '+chKey();body.model=chModel();body.max_tokens=500;body.temperature=0.2;}
-  let r;try{r=await fetch(url,{method:'POST',headers:hd,body:JSON.stringify(body)});}catch(e){if(chMode()==='proxy'){chDead=true;chModeUI();const x=new Error('offline');x.quiet=true;throw x;}throw e;}
-  if(!r.ok){if(chMode()==='proxy'&&[404,501].includes(r.status)){chDead=true;chModeUI();const x=new Error('offline');x.quiet=true;throw x;}let m='';try{m=(await r.text()).slice(0,160);}catch(e){}throw new Error('HTTP '+r.status+' '+m);}
+  let r;try{r=await fetch(url,{method:'POST',headers:hd,body:JSON.stringify(body)});}catch(e){throw new Error('network error: '+(e&&e.message||e));}
+  if(!r.ok){let m='';try{m=(await r.text()).slice(0,160);}catch(e){}throw new Error('HTTP '+r.status+' '+m);}
   const j=await r.json();const t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!t)throw new Error('empty answer');return t;}
 async function chAsk(q){q=q.trim();if(!q||chBusy)return;chBusy=true;chAdd('u',esc(q));$('#cin').value='';const mode=chMode();
   if(mode==='offline'){const a=chatOffline(q);setTimeout(()=>{chAdd('a',fmtMsg(a)+'<small>From the values in this model</small>');chBusy=false;},180);chHist.push({role:'user',content:q},{role:'assistant',content:a});return;}
