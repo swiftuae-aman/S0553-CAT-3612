@@ -55,6 +55,12 @@ async function handle(req, res) {
   });
   const text = await r.text();
   console.log('ask: model answered with status', r.status, 'origin', origin);
+  if (!r.ok) {
+    let msg = text.slice(0, 200);
+    try { const j = JSON.parse(text); msg = (j.error && (j.error.message || j.error)) || msg; } catch (e) {}
+    console.error('ask: OpenRouter refused, status', r.status, msg);
+    return res.status(502).json({ error: 'OpenRouter said ' + r.status + ': ' + (typeof msg === 'string' ? msg : JSON.stringify(msg)) });
+  }
   res.setHeader('Content-Type', 'application/json');
-  res.status(r.status).send(text);
+  res.status(200).send(text);
 }
