@@ -47,8 +47,8 @@ The OpenRouter key must never be in this repository (it is public). Set it in Ve
 3. Redeploy once so the variable is read.
 4. In OpenRouter, put a small credit limit on that key.
 
-By default the function tries these free models in order and uses the first that answers:
-`google/gemma-4-31b-it:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-super-vl:free`,
+By default the function tries these models in order and uses the first that answers. `deepseek/deepseek-v4-flash` is paid (needs credit in OpenRouter); the rest are free backups:
+`deepseek/deepseek-v4-flash`, `google/gemma-4-31b-it:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-super-vl:free`,
 `recursive/flint-v1.1:free`, `baidu/ernie-5.5-flash-preview:free`.
 Free models are sometimes busy. If none answers, the chat shows the reason and falls back to offline answers.
 

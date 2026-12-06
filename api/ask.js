@@ -41,7 +41,7 @@ async function handle(req, res) {
   // Free models are often busy (429). Try them in order and use the first one that answers.
   // Set MODEL in Vercel to put your own choice first (comma list allowed).
   const MODELS = (process.env.MODEL ? process.env.MODEL.split(',').map(s => s.trim()).filter(Boolean) : [])
-    .concat(['google/gemma-4-31b-it:free', 'nvidia/nemotron-3-ultra-550b-a55b:free', 'nvidia/nemotron-3.5-super-vl:free', 'recursive/flint-v1.1:free', 'baidu/ernie-5.5-flash-preview:free'])
+    .concat(['deepseek/deepseek-v4-flash', 'google/gemma-4-31b-it:free', 'nvidia/nemotron-3-ultra-550b-a55b:free', 'nvidia/nemotron-3.5-super-vl:free', 'recursive/flint-v1.1:free', 'baidu/ernie-5.5-flash-preview:free'])
     .filter((m, k, a) => a.indexOf(m) === k);
   let out = msgs.map(m => ({ role: ['system', 'user', 'assistant'].includes(m.role) ? m.role : 'user', content: String(m.content || '') }));
   { // some free providers reject a system message: fold it into the first user message
@@ -65,7 +65,7 @@ async function handle(req, res) {
           'HTTP-Referer': origin || ('https://' + host),
           'X-Title': 'S0553 3D plan assistant'
         },
-        body: JSON.stringify({ model, messages: out, max_tokens: 600, temperature: 0.2 }) // models are fixed on the server
+        body: JSON.stringify({ model, messages: out, max_tokens: 1200, temperature: 0.2 }) // models are fixed on the server
       }).finally(() => clearTimeout(timer));
       const text = await r.text();
       let j = null; try { j = JSON.parse(text); } catch (e) {}
