@@ -6,7 +6,7 @@ To let it use an AI model through OpenRouter, the key must **not** be written in
 
 ## Recommended on Vercel (this site is already deployed there)
 1. The file `api/chat.js` in this repo is a Vercel function. Vercel deploys it automatically with the page, at `/api/ask`.
-2. In Vercel: open the project, Settings, Environment Variables. Add `OPENROUTER_API_KEY` with your key (tick Production). Optional: `MODEL` (for example `anthropic/claude-3.5-haiku`).
+2. In Vercel: open the project, Settings, Environment Variables. Add `OPENROUTER_API_KEY` with your key (tick Production). Optional: `MODEL` (for example `google/gemma-4-31b-it:free`).
 3. Redeploy once (Deployments, Redeploy) so the variable is picked up.
 4. In OpenRouter, give that key a small credit limit (for example 5 USD).
 
@@ -17,7 +17,7 @@ The page calls `/api/ask` on its own address, Vercel adds the key on the server,
 2. In the Worker settings add:
    - Secret `OPENROUTER_API_KEY` = your OpenRouter key (stored only in Cloudflare)
    - Variable `ALLOWED_ORIGINS` = the address of the page (for example `https://swiftuae-aman.github.io`)
-   - Variable `MODEL` = for example `anthropic/claude-3.5-haiku`
+   - Variable `MODEL` = for example `google/gemma-4-31b-it:free`
 3. In OpenRouter, give that key a small credit limit (for example 5 USD) so the worst case is capped.
 4. Copy the Worker address into `const CHAT_PROXY=''` near the top of the assistant code in `index.html`, then publish.
 

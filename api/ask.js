@@ -1,6 +1,6 @@
 // Vercel serverless function: POST /api/ask (GET reports whether the key is set)
 // The OpenRouter key is read from the Vercel environment variable OPENROUTER_API_KEY (never from this repository).
-// Optional variables: MODEL (default anthropic/claude-3.5-haiku), ALLOWED_ORIGINS (comma list, extra allowed page addresses).
+// Optional variables: MODEL (default google/gemma-4-31b-it:free), ALLOWED_ORIGINS (comma list, extra allowed page addresses).
 const hits = new Map(); // best-effort rate limit per instance: 20 questions per minute per visitor
 
 module.exports = async (req, res) => {
@@ -38,6 +38,13 @@ async function handle(req, res) {
   const size = msgs.reduce((n, m) => n + String(m.content || '').length, 0);
   if (!msgs.length || size > 40000) return res.status(413).json({ error: 'Request too large' });
 
+  const MODEL = process.env.MODEL || 'google/gemma-4-31b-it:free';
+  let out = msgs.map(m => ({ role: ['system', 'user', 'assistant'].includes(m.role) ? m.role : 'user', content: String(m.content || '') }));
+  if (/gemma/i.test(MODEL)) { // Gemma providers may reject a system message: fold it into the first user message
+    const sys = out.filter(m => m.role === 'system').map(m => m.content).join('\n\n');
+    out = out.filter(m => m.role !== 'system');
+    if (sys) { const i = out.findIndex(m => m.role === 'user'); if (i >= 0) out[i].content = sys + '\n\nQuestion:\n' + out[i].content; else out.unshift({ role: 'user', content: sys }); }
+  }
   const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -47,8 +54,8 @@ async function handle(req, res) {
       'X-Title': 'S0553 3D plan assistant'
     },
     body: JSON.stringify({
-      model: process.env.MODEL || 'anthropic/claude-3.5-haiku', // fixed on the server, the page cannot pick a dearer model
-      messages: msgs.map(m => ({ role: ['system', 'user', 'assistant'].includes(m.role) ? m.role : 'user', content: String(m.content || '') })),
+      model: MODEL, // fixed on the server, the page cannot pick a dearer model
+      messages: out,
       max_tokens: 500,
       temperature: 0.2
     })

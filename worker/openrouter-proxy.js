@@ -2,7 +2,7 @@
 // Secrets / variables (set in the Cloudflare dashboard, never in this file):
 //   OPENROUTER_API_KEY  (secret)  your OpenRouter key
 //   ALLOWED_ORIGINS     (variable) comma list, e.g. https://swiftuae-aman.github.io
-//   MODEL               (variable) e.g. anthropic/claude-3.5-haiku
+//   MODEL               (variable) e.g. google/gemma-4-31b-it:free
 export default {
   async fetch(req, env) {
     const origin = req.headers.get('Origin') || '';
@@ -32,7 +32,7 @@ export default {
         'X-Title': 'S0553 3D plan assistant'
       },
       body: JSON.stringify({
-        model: env.MODEL || 'anthropic/claude-3.5-haiku',   // fixed here, the page cannot choose a dearer model
+        model: env.MODEL || 'google/gemma-4-31b-it:free',   // fixed here, the page cannot choose a dearer model
         messages: msgs.map(m => ({ role: ['system', 'user', 'assistant'].includes(m.role) ? m.role : 'user', content: String(m.content || '') })),
         max_tokens: 500,
         temperature: 0.2
