@@ -5,9 +5,10 @@ const hits = new Map(); // best-effort rate limit per instance: 20 questions per
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  const key = process.env.OPENROUTER_API_KEY;
+  if (req.method === 'GET') return res.status(200).json({ ok: true, configured: !!key }); // lets the page check the assistant is available
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
 
-  const key = process.env.OPENROUTER_API_KEY;
   if (!key) return res.status(503).json({ error: 'AI is not configured' });
 
   const origin = req.headers.origin || '';
