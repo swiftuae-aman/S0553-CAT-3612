@@ -5811,7 +5811,7 @@ function chAdd(cls,html){const d=document.createElement('div');d.className='cm '
 async function chAI(q){const body={messages:[{role:'system',content:chatSystem()}].concat(chHist.slice(-8),[{role:'user',content:q}])};let url,hd={'Content-Type':'application/json'};
   if(chMode()==='proxy'){url=CHAT_PROXY;}else{url='https://openrouter.ai/api/v1/chat/completions';hd.Authorization='Bearer '+chKey();body.model=chModel();body.max_tokens=500;body.temperature=0.2;}
   let r;try{r=await fetch(url,{method:'POST',headers:hd,body:JSON.stringify(body)});}catch(e){throw new Error('network error: '+(e&&e.message||e));}
-  if(!r.ok){let m='';try{m=(await r.text()).slice(0,160);}catch(e){}throw new Error('HTTP '+r.status+' '+m);}
+  if(!r.ok){let m='';try{m=(await r.text());try{const j=JSON.parse(m);m=j.error&&(j.error.message||j.error)||m;}catch(e){}}catch(e){}throw new Error(String(m).slice(0,300)||('HTTP '+r.status));}
   const j=await r.json();const t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!t)throw new Error('empty answer');return t;}
 async function chAsk(q){q=q.trim();if(!q||chBusy)return;chBusy=true;chAdd('u',esc(q));$('#cin').value='';const mode=chMode();
   if(mode==='offline'){const a=chatOffline(q);setTimeout(()=>{chAdd('a',fmtMsg(a)+'<small>From the values in this model</small>');chBusy=false;},180);chHist.push({role:'user',content:q},{role:'assistant',content:a});return;}
