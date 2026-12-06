@@ -83,11 +83,11 @@ summary::-webkit-details-marker{display:none}summary::after{content:'+';float:ri
 .big{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:13.5px;margin-bottom:6px;transition:background .25s}.big:hover{background:rgba(255,255,255,.09)}
 .sub{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:var(--sub);margin:12px 0 4px}
 /* pins etc */
-.pin{position:absolute;left:0;top:0;will-change:transform;width:26px;height:26px;border-radius:50%;background:#0a0a0b;border:1.5px solid #fff;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.6);transition:scale .15s,background .2s}
-.pin:hover,.pin.hl{scale:1.25;background:#fff;color:#0a0a0a;border-color:#0a0a0a;z-index:9}
+.pin{position:absolute;left:0;top:0;will-change:transform;width:26px;height:26px;border-radius:50%;background:#0a0a0b;border:1.5px solid #fff;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.6);transition:box-shadow .15s,background .2s}
+.pin:hover,.pin.hl{box-shadow:0 0 0 5px rgba(255,255,255,.3),0 2px 10px rgba(0,0,0,.6);background:#fff;color:#0a0a0a;border-color:#0a0a0a;z-index:9}
 .pin.new{border-color:var(--green)}.pin.new.hl{background:var(--green);color:#04281c}
-.dim{position:absolute;left:0;top:0;will-change:transform;transition:background .2s,scale .15s;background:rgba(8,28,44,.92);border:1px solid #38c1e6;color:#aeeaff;font-size:10.5px;font-weight:700;min-width:20px;height:20px;line-height:18px;padding:0 5px;border-radius:10px;text-align:center;white-space:nowrap;pointer-events:auto;cursor:pointer;box-sizing:border-box}
-.dim.full{height:auto;line-height:1.35;padding:3px 9px;border-radius:6px;font-size:11.5px;z-index:5}.dim.hov{scale:1.25;z-index:5}
+.dim{position:absolute;left:0;top:0;will-change:transform;transition:background .2s,box-shadow .15s;background:rgba(8,28,44,.92);border:1px solid #38c1e6;color:#aeeaff;font-size:10.5px;font-weight:700;min-width:20px;height:20px;line-height:18px;padding:0 5px;border-radius:10px;text-align:center;white-space:nowrap;pointer-events:auto;cursor:pointer;box-sizing:border-box}
+.dim.full{height:auto;line-height:1.35;padding:3px 9px;border-radius:6px;font-size:11.5px;z-index:5}.dim.hov{box-shadow:0 0 0 4px rgba(255,255,255,.28);z-index:5}
 #dlist{position:absolute;left:12px;top:72px;width:min(300px,72vw);max-height:calc(100% - 200px);overflow:auto;background:rgba(10,11,13,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px 6px 8px;font-size:12px;color:#d9dde2;z-index:6;opacity:0;visibility:hidden;transform:translateX(-12px);transition:opacity .25s,transform .3s cubic-bezier(.3,.8,.3,1),visibility 0s .3s}
 #dlist.show{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 #dlist h5{margin:8px 8px 4px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8b9299;font-weight:600}
@@ -158,7 +158,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:'+';float:ri
 .fab svg,.ib svg,#qb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #qb{top:auto;bottom:14px;right:12px;z-index:31;width:52px;height:52px;border-radius:50%}
 #qb.on{background-color:#fff;color:#0a0a0a}
-#qp{position:fixed;right:12px;bottom:76px;width:min(330px,calc(100vw - 24px));max-height:calc(100vh - 160px);overflow:auto;z-index:31;border-radius:20px;padding:14px 14px 12px;background:rgba(14,15,17,.9);opacity:0;visibility:hidden;transform:translateY(10px) scale(.97);transform-origin:bottom right;transition:opacity .22s,transform .28s cubic-bezier(.3,.8,.3,1),visibility 0s .28s;scrollbar-width:thin}
+#qp{position:fixed;right:12px;bottom:146px;width:min(330px,calc(100vw - 24px));max-height:calc(100vh - 230px);overflow:auto;z-index:31;border-radius:20px;padding:14px 14px 12px;background:rgba(14,15,17,.9);opacity:0;visibility:hidden;transform:translateY(10px) scale(.97);transform-origin:bottom right;transition:opacity .22s,transform .28s cubic-bezier(.3,.8,.3,1),visibility 0s .28s;scrollbar-width:thin}
 #qp.open{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 #qp .qh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}#qp .qh b{font-size:13.5px;font-weight:650;letter-spacing:.2px}
 #qp .qx{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:17px;line-height:1}#qp .qx:hover{background:rgba(255,255,255,.16)}
@@ -170,6 +170,27 @@ summary::-webkit-details-marker{display:none}summary::after{content:'+';float:ri
 #qp .qf{display:flex;gap:6px;margin-top:14px;padding-top:11px;border-top:1px solid var(--line)}#qp .qf button{flex:1;padding:9px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:12.5px}#qp .qf button:hover{background:rgba(255,255,255,.13)}
 #qp .kh{margin-top:10px;font-size:10.5px;color:var(--mute);line-height:1.6}#qp kbd{font:inherit;font-size:10px;padding:1px 5px;border:1px solid var(--line2);border-radius:5px;color:#aeb2b7}
 #scrim{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s}body.dopen #scrim{opacity:1;pointer-events:auto}
+
+/* ---- project assistant (chat) ---- */
+#cb{top:auto;bottom:78px;right:12px;z-index:31;width:52px;height:52px;border-radius:50%}#cb.on{background-color:#fff;color:#0a0a0a}
+#cp{position:fixed;right:12px;bottom:146px;width:min(396px,calc(100vw - 24px));height:min(580px,calc(100vh - 230px));z-index:31;border-radius:20px;display:flex;flex-direction:column;background:rgba(14,15,17,.94);opacity:0;visibility:hidden;transform:translateY(10px) scale(.97);transform-origin:bottom right;transition:opacity .22s,transform .28s cubic-bezier(.3,.8,.3,1),visibility 0s .28s;overflow:hidden}
+#cp.open{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+#cp .ch{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 16px;border-bottom:1px solid var(--line)}#cp .ch b{font-size:14px;font-weight:650}#cp .ch small{flex:1;font-size:10.5px;color:var(--sub);letter-spacing:.04em}
+#cp .ch button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}#cp .ch button:hover{background:rgba(255,255,255,.16)}
+#cset{display:none;padding:12px 16px;border-bottom:1px solid var(--line);font-size:12px;color:#c8ccd0;line-height:1.5}#cset.show{display:block}
+#cset input{width:100%;margin:6px 0;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.06);font-size:12.5px}
+#cset .row2{display:flex;gap:6px}#cset button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-size:12.5px}#cset button:hover{background:rgba(255,255,255,.18)}
+#cset em{display:block;color:var(--warn);font-style:normal;font-size:11px;margin-top:4px}
+#cmsgs{flex:1;overflow:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
+.cm{max-width:88%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;animation:fade .25s}
+.cm.u{align-self:flex-end;background:linear-gradient(180deg,#fff,#dcdcd8);color:#0a0a0a;border-bottom-right-radius:5px}
+.cm.a{align-self:flex-start;background:rgba(255,255,255,.08);border:1px solid var(--line);border-bottom-left-radius:5px}
+.cm.a small{display:block;margin-top:6px;color:var(--sub);font-size:10.5px}.cm.a b{font-weight:650}
+.cm.t{opacity:.7}.cm.t::after{content:' …'}
+#csug{display:flex;gap:6px;overflow-x:auto;padding:6px 14px 8px;scrollbar-width:none}#csug::-webkit-scrollbar{display:none}
+#csug button{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:12px;color:#d5d7da;white-space:nowrap}#csug button:hover{background:rgba(255,255,255,.14)}
+#cform{display:flex;gap:6px;padding:8px 12px 12px;border-top:1px solid var(--line)}#cin{flex:1;min-width:0;padding:10px 14px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.06);font-size:13px;outline:none}#cin:focus{border-color:rgba(255,255,255,.5)}
+#cform button{padding:0 16px;border-radius:999px;border:0;background:linear-gradient(180deg,#fff,#d9d9d6);color:#0a0a0a;font-weight:700;font-size:13px}
 @media(max-width:760px){#dcard{right:12px;left:12px;top:auto;bottom:96px;width:auto;max-height:46vh;transform:translateY(14px)}#dcard.show{transform:none}#dlist{max-height:40%}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -213,6 +234,14 @@ summary::-webkit-details-marker{display:none}summary::after{content:'+';float:ri
   <div class="qs">Running speed <b id="qspv" style="color:var(--ink);font-weight:600">1.0×</b></div><input type="range" id="qspeed" min="0.2" max="3" step="0.1" value="1">
   <div class="qf"><button id="qmenu">All settings</button><button id="qfs">Full screen</button></div>
   <div class="kh"><kbd>←</kbd> <kbd>→</kbd> step · <kbd>Space</kbd> play · <kbd>D</kbd> dimensions · <kbd>Q</kbd> this panel · <kbd>F</kbd> full screen · <kbd>Esc</kbd> close</div>
+</div>
+<button id="cb" class="fab glass" aria-label="Ask the project assistant" title="Ask the project assistant (A)"><svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 012 2v8a2 2 0 01-2 2h-7l-5 4v-4H5a2 2 0 01-2-2V7a2 2 0 012-2z"/><path d="M8 10h8M8 13h5"/></svg></button>
+<div id="cp" class="glass" role="dialog" aria-label="Project assistant">
+  <div class="ch"><b>Project assistant</b><small id="cmode">Offline answers</small><button id="cgear" aria-label="Connect AI" title="Connect AI">⚙</button><button id="cx" aria-label="Close">×</button></div>
+  <div id="cset"></div>
+  <div id="cmsgs"></div>
+  <div id="csug"></div>
+  <form id="cform" autocomplete="off"><input id="cin" type="text" placeholder="Ask about the engine, room or dimensions" maxlength="400"><button type="submit">Send</button></form>
 </div>
 <div id="scrim"></div>
 <div id="drawer">
@@ -5435,14 +5464,14 @@ function build(){
   pin(11,'Common wall connection','SKETCH','Single line to the existing exhaust outlet in the far wall.',V(CX,exTr+0.5,L+0.1));
   pin(13,'Old Ruston exhaust opening — closed','DRAWING','From the intake & exhaust draft: the existing Ruston exhaust line is closed off with a blind flange.',V(CX+1.5,2.15,L-0.1));
   pin(12,'Existing Ruston skid','DRAWING','Footprint 3,045 × 1,750 mm from the S0553 skid drawing. Position assumed.',V(CX+0.7,0.05,REAR+2.6));
-  pin(14,'Terminal / control box','PHOTO','Tan box on the block side at the front end (site photo). Hinged door, cable glands on the rear-facing side where the wires leave. Groups 179-8991 / 179-8992 (terminal boxes).',V(CX+1.05,crank+0.95,ZSHIFT-0.28));
-  pin(15,'Air starting motors (2)','PHOTO','Two stacked yellow starters on the flywheel housing (site photo). Part 7W-0014 STARTING MOTOR GP-AIR. Flange mounting and air lines are simplified.',V(CX+0.78,crank-0.30,ZSHIFT-2.76));
-  pin(16,'Black round covers (3)','PHOTO','Three black round covers with white labels along the lower block face (site photo). Their function is not given in the list — to be confirmed.',V(CX+0.72,crank-0.2,ZSHIFT-1.42));
-  pin(17,'Control + instrument panel','DRAWING','Free-standing cabinet next to the control box. Upper: tachometer, pyrometer, pressure gauge, emergency stop, fuel / engine-control / prelube switches (179-8990). Lower: 8 instruments (198-8778). Layout from the CAT front-view drawing; scales and exact positions are indicative.',V(CX+1.62,2.0,ZSHIFT+0.50));
-  pin(18,'Conduit + cable tray','ASSUMED','Steel conduit from the box down the skid side, then a floor tray to the cabinet base. Route assumed — to be set on site.',V(CX+1.20,0.25,ZSHIFT+0.1));
-  pin(19,'Wiring harness along the block','PHOTO','Loom with clamps along the block side, with wire branches up to each cylinder head (site photo). Branch positions follow the photo rhythm — approximate.',V(CX+0.78,crank+0.30,ZSHIFT-1.6));
-  pin(20,'Prelubrication pump','ASSUMED','Part 1W-0899, on the skid beside the engine with hoses to the block. Position assumed.',V(CX+0.88,crank-0.25,ZSHIFT-1.6));
-  pin(21,'Speed sensor','ASSUMED','Magnetic speed sensor at the flywheel housing (7W-1145), wired into the harness. Position assumed.',V(CX+0.98,crank+0.45,ZSHIFT-2.96));
+  pin(14,'Terminal / control box','PHOTO','Tan box on the block side at the front end (site photo). Hinged door, cable glands on the rear-facing side where the wires leave. Groups 179-8991 / 179-8992 (terminal boxes).',V(CX-1.05,crank+0.95,ZSHIFT-0.28));
+  pin(15,'Air starting motors (2)','PHOTO','Two stacked yellow starters on the flywheel housing (site photo). Part 7W-0014 STARTING MOTOR GP-AIR. Flange mounting and air lines are simplified.',V(CX-0.78,crank-0.30,ZSHIFT-2.76));
+  pin(16,'Black round covers (3)','PHOTO','Three black round covers with white labels along the lower block face (site photo). Their function is not given in the list — to be confirmed.',V(CX-0.72,crank-0.2,ZSHIFT-1.42));
+  pin(17,'Control + instrument panel','DRAWING','Free-standing cabinet next to the control box. Upper: tachometer, pyrometer, pressure gauge, emergency stop, fuel / engine-control / prelube switches (179-8990). Lower: 8 instruments (198-8778). Layout from the CAT front-view drawing; scales and exact positions are indicative.',V(CX-1.62,1.35,ZSHIFT+0.50));
+  pin(18,'Conduit + cable tray','ASSUMED','Steel conduit from the box down the skid side, then a floor tray to the cabinet base. Route assumed — to be set on site.',V(CX-1.20,0.25,ZSHIFT+0.1));
+  pin(19,'Wiring harness along the block','PHOTO','Loom with clamps along the block side, with wire branches up to each cylinder head (site photo). Branch positions follow the photo rhythm — approximate.',V(CX-0.78,crank+0.30,ZSHIFT-1.6));
+  pin(20,'Prelubrication pump','ASSUMED','Part 1W-0899, on the skid beside the engine with hoses to the block. Position assumed.',V(CX-0.88,crank-0.25,ZSHIFT-1.6));
+  pin(21,'Speed sensor','ASSUMED','Magnetic speed sensor at the flywheel housing (7W-1145), wired into the harness. Position assumed.',V(CX-0.98,crank+0.45,ZSHIFT-2.96));
   pin(22,'Concrete base','SITE','Existing concrete block 3.50 × 2.50 m, 3.40 m high from the basement floor (Pradeep sketch, page 6). The fence (walkway) is at the level of the skid top, so the concrete top is 0.855 m below the walkway (ASSUMED from the meeting; not confirmed). The skid stands on it and the crank centre is 1.355 m above the concrete, in line with the Ruston shaft (meeting 6 Dec). The Scene slider moves the concrete top above the fence level.',V(CX+1.25,CONC-0.5,2.6));
   /* ---- dimensions (all from the model itself, measured after the build) ---- */
   let DG='room';const dm=(a,b,txt,bad)=>dimsData.push({a,b,txt,bad:!!bad,g:DG});
@@ -5532,8 +5561,8 @@ const VIEWS={
  end:{n:'Flywheel end',p:[2.35,2.6,-11.5],t:[2.35,1.9,2.4],fov:28},
  wall:{n:'Next room',p:[-5.2,4.8,-10.5],t:[2.35,2.0,-2.8]},
  turbo:{n:'Turbos',p:[-3.8,3.0,-0.6],t:[1.7,2.6,1.3]},
- elec:{n:'Electrical',p:[8.0,2.7,7.2],t:[3.4,1.8,3.9],fov:32},
- box:{n:'Control box',p:[5.7,2.5,5.7],t:[3.2,2.0,4.05],fov:30},
+ elec:{n:'Electrical',p:[-5.6,2.4,7.4],t:[1.2,1.2,3.5],fov:34},
+ box:{n:'Control box',p:[-3.0,2.3,6.6],t:[1.3,1.4,4.1],fov:30},
  shaft:{n:'Shaft',p:[-3.4,2.0,-1.0],t:[2.35,1.5,0.9]},
  base:{n:'Basement',p:[-12.5,-0.8,-4.5],t:[2.35,-1.2,3.0],fov:30}
 };
@@ -5703,7 +5732,7 @@ if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('#stage'));
 $('#dtoggle').innerHTML='<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>';$('#dtoggle').onclick=()=>$('#dock').classList.toggle('min');
 /* quick bubble */
 const qpEl=$('#qp'),qbEl=$('#qb');
-function setQP(v){qpEl.classList.toggle('open',v);qbEl.classList.toggle('on',v);qbEl.setAttribute('aria-expanded',v?'true':'false');if(v)qpSync();}
+function setQP(v){if(v&&typeof setCP==='function'&&$('#cp')&&$('#cp').classList.contains('open'))setCP(false);qpEl.classList.toggle('open',v);qbEl.classList.toggle('on',v);qbEl.setAttribute('aria-expanded',v?'true':'false');if(v)qpSync();}
 qbEl.onclick=e=>{e.stopPropagation();setQP(!qpEl.classList.contains('open'));};qpEl.querySelector('.qx').onclick=()=>setQP(false);
 $('#qmenu').onclick=()=>{setQP(false);setDrawer(true);};
 qpEl.addEventListener('pointerdown',e=>e.stopPropagation());
@@ -5733,6 +5762,68 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return
   else if(k==='d'||k==='D'){QT.dims();syncUI();}
   else if(k==='q'||k==='Q')setQP(!qpEl.classList.contains('open'));
   else if(k==='m'||k==='M')setDrawer(!drawerEl.classList.contains('open'));});
+
+/* ================= project assistant ================= */
+/* No API key is stored in this file. To use an AI model, set CHAT_PROXY to your own small server (see docs/CHATBOT_SETUP.md); the key lives only there. */
+const CHAT_PROXY='';
+const CHAT_MODEL_DEFAULT='anthropic/claude-3.5-haiku';
+const QA_OPEN=[[1,"Turbochargers","What are the real turbocharger dimensions (outline, height, outlet and inlet positions)? Please get the CAT turbo drawing.","The turbo shape in the 3D is my estimate from site photos. CAT sheets A and C give the highest point of the package as 2,436 mm above the crank; my turbo top is about 0.15 m lower."],[2,"Turbo positions","Please confirm the exhaust outlets are 520 mm left and 440 mm right of the engine centre line, and 464 mm behind the block rear face, with the air inlets 1,047 mm behind.","Sheets D and E show these numbers. The 3D has the outlets 680 mm each side (even)."],[3,"Exhaust pipe size","Is the \"22 inch\" from the meeting the exhaust flange (Ø555 mm) or the pipe itself? Is the pipe bore about Ø455 mm (18 inch)?","Sheet G shows exhaust flange Ø555 mm and bore about Ø455 mm. The 3D shows the exhaust pipe at Ø559 mm."],[4,"Intake pipe size","Should the intake pipe also be 22 inch, or Ø508 mm (20 inch) like the air-cleaner outlet? How is the rectangular engine air inlet (290 × 532 mm) connected?","The 3D intake is a round pipe of about Ø380 mm (15 inch), my guess. Sheets G and H show the rectangular inlet and a Ø508 mm air-cleaner outlet."],[5,"Engine length","What is the exact length of the CAT 3612 engine, from the rear end to the front end? Please say which parts are counted (flywheel housing, stub shaft, front panels). In the meeting the CAT length was said to be about 4.31 m (434 cm), and about 3.1 to 3.3 m mount to mount after taking off about 50 cm at each end. What does the 4.31 m measure? The CAT footprint sheet F shows mounting holes up to about 4.74 m.","The 3D uses 3.85 m, taken from the CAT 3D model. The CAT drawing (sheet A) has no total length printed, so I measured it to scale: about 3.8 to 3.9 m. They agree within about 5 cm. The exact number must come from CAT or the site team."],[6,"Engine on the skid","Does the CAT engine fit on the Ruston skid? The meeting said the skid is 295 cm and the CAT needs about 315 cm. Should the skid be made 10–20 cm longer? Where along the skid does the engine sit?","The 3D keeps the skid at 2.95 m (Lokesh drawing). With the 3.85 m model length the engine sticks out 1.05 m past the skid; this depends on where the engine starts on the skid, which is not known yet."],[7,"Sump hole","The 3D now has a hole cut in the skid floor for the oil pan (950 × 2,830 mm, Pradeep page 6). Is the skid floor 13 cm thick (Pradeep page 7) or 23 cm (Lokesh drawing: 41 cm trough in a 64 cm body)? Pradeep page 7 puts the sump bottom 98.5 cm below the crank and 15.5 cm above the skid underside, so with a 13 cm floor the sump would just clear (2.5 cm) and no hole is needed. Where along the skid would a hole go if it is needed?","The 3D cuts the hole because it uses the Lokesh trough (floor 23 cm, so the sump goes 7.5 cm into it). If the real floor is 13 cm, the hole is not needed. The hole position along the skid is my assumption."],[8,"Engine mounting","How are the engine feet bolted to the skid? Where do the CAT mounting holes (906–1,084 mm either side of the centre line) land on a 1,750 mm wide skid?","The CAT base is 2,319 mm wide; the Ruston skid is only 1,750 mm wide. The 3D rests the engine on the rail tops with no mounting detail."],[9,"Room size","Please confirm the engine room length, width and height on site. The room plan image says 780 × 470 × 391.5 cm. Pradeep page 1 says 770 × 450 × 390 cm.","The 3D uses the plan image (7.80 × 4.70 × 3.915 m). Two sources disagree by about 10–20 cm."],[10,"Fence level and concrete top","Aman said on 6 Dec evening that the fence (walkway) is at the level of the skid. Is it level with the skid top, the skid underside, or something else? How far is the concrete top below it?","The 3D now puts the fence at the skid top, so the concrete top is 0.855 m below the walkway and the ceiling is 3.915 m above the walkway. Every height depends on this."],[11,"Wall and gaps","What is the wall thickness? Is the gap from the partition wall to the engine rear 1.20 m? Is the gap in front of the engine 2.61 m (plan image) or 2.75 m (3D)?","Wall thickness 0.30 m is my assumption."],[12,"Concrete","Pradeep page 6 gives the concrete as 350 × 250 cm, height 340 cm. Is that the real existing block? Is it centred under the skid?","The 3D uses 3.50 × 2.50 m, 3.40 m high from the basement floor, centred under the skid, with its top 0.855 m below the walkway (assumed). The skid is now 4.15 m long so it carries the whole engine (the real Ruston skid is 2.95 m); the block is centred under it."],[13,"Fence / walkway","Where is the fence (walkway) and how big is the opening around the concrete? Are there handrails?","The 3D has a grating deck at the skid-top level around the concrete, with no rails. The shape and the opening size are my assumption."],[14,"Ceiling clearance","With the fence at skid-top level the engine and pipes now fit under the ceiling (pipes 3.54 m, ceiling 3.915 m above the walkway). Is that what the field team sees?","Engine top 2.63 m, engine + turbos 2.79 m, pipes 3.54 m (estimated routes) above the walkway."],[15,"Pipe routes","What are the real heights and routes of the intake and exhaust lines, the Y-joint position, and the openings in the partition wall and far wall (size and position)?","All pipe heights, elbows and wall-opening sizes are my estimates from the hand sketches, which show direction only."],[16,"FWP room equipment","What are the real sizes and positions of the air filters, platform, ladder, transmission and drive shaft?","All are my estimates. Sheet H gives the CAT air cleaner as 1,554 × 740 mm with a Ø508 mm outlet."],[17,"Skid width","The meeting and Pradeep pages 6, 8, 9 say the skid is 140 cm wide at the top (rails 20 cm, gap 100 cm), with 175 cm at the base (support plates, pads). Is the engine seated on the 140 cm top?","The 3D uses Lokesh's drawing: 1,750 mm wide, rails 375 mm, trough 1,000 mm. Pradeep's sketch shows rails 20 cm and an overall width of 140 cm at the top."],[18,"Skid height off the concrete","Is the skid underside 21.5 cm (Pradeep) or 24.5 cm (Lokesh: 220 mm legs + 25 mm shim) above the concrete?","The 3D uses 21.5 cm so that the crank centre is 1,355 mm above the concrete, in line with the Ruston shaft. Lokesh's drawing would put it 3 cm higher."],[19,"Electrical panel side","Which side of the engine should the control panel go on? The meeting said \"the opposite side\".","The 3D moved the panel and the electrical accessories to the other side of the engine, on the walkway. Which side is \"opposite\" was not clear."],[20,"Cooling pipes","Should the sea-water and fresh-water cooling pipes (Pradeep page 5) and the 16-inch / 6-inch lines (page 2) be added to the 3D now?","They are in the sketches but not in the 3D yet."],[21,"Unreadable sketch numbers","Please confirm the numbers on Pradeep page 1 (150, 400, 96, 130, 300 cm) and page 4 (93, 270.5, 300.5 cm): what do they measure?","I could not read what these dimensions belong to, so they are not used."],[22,"Engine height","The meeting worked out the engine as 3.03 m (2,042 mm above the crank + 986 mm below). The CAD gives 2.13 m above the crank. Which is right?","The 3D uses the CAD (engine only 3.11 m). If the drawing is right, the engine top is about 9 cm lower."],[23,"Unreadable numbers, page 6","What are the 231 cm, D 73.53 / R 36.77 cm and 75 = 112 on the flywheel-end view?","I could not tell what they belong to, so they are not used."],[24,"Fire water pump and next room","What is in the next (FWP) room? Pradeep page 3 shows a pump near the wall corner beside the shaft. What is its make, size, position and pipe routes? Is the transmission on a plinth, and is there a door or other equipment?","The 3D now shows a red end-suction pump driven from the transmission, with suction and discharge pipes to the right wall. All of it is my assumption."]];
+const PROJECT_TEXT='Job S0553 (SWIFT for Energy and Transportation): the Ruston RK270 engine that drives the fire water pump is replaced by a CAT 3612 engine (serial 9RC00564). The CAT engine sits on a new fabricated skid in the engine room (4.70 x 7.80 m plan, ceiling 3.915 m above the fence/walkway level). The old concrete block stays under the skid. A drive shaft goes through the partition wall to the transmission and the fire water pump in the next room. Intake air comes through two filters on a raised platform, and two exhaust lines join in a new green Y-joint. Electrical accessories (terminal box, air starting motors, control and instrument panel) are added on the engine side. The 3D page is a planning model, not a final drawing: values tagged ASSUMED or ESTIMATED are not confirmed.';
+function chatKB(){const L=[];L.push('PROJECT: '+PROJECT_TEXT);L.push('DIMENSIONS (number. value [source type] - basis):');
+  dimsData.forEach(d=>{if(d.txt)L.push(d.n+'. '+d.txt+' ['+d.tag+'] - '+String(d.src).replace(/\s+/g,' ').slice(0,230));});
+  L.push('PARTS (pins):');pinsData.forEach(p=>L.push(p.n+'. '+p.title+' ['+p.tag+'] - '+String(p.text).replace(/\s+/g,' ').slice(0,260)));
+  L.push('STEPS: '+STEPS.map(x=>x.t).join(' | '));
+  L.push('OPEN QUESTIONS:');QA_OPEN.forEach(q=>L.push(q[0]+'. '+q[1]+': '+q[2]));return L.join('\n');}
+const chatSystem=()=>'You are the assistant inside the interactive 3D plan for job S0553 (CAT 3612 replacing the Ruston engine). Answer ONLY from the knowledge below. Be short and plain (simple English, 1 to 5 sentences). Always give the number with its unit. If a value is tagged ASSUMED, ESTIMATED or PLACEHOLDER, say it is not confirmed. If the knowledge does not contain the answer, say you do not know and say which open question or person would confirm it. Never invent numbers.\n\nKNOWLEDGE\n'+chatKB();
+const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const fmtMsg=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const dFind=re=>dimsData.filter(d=>d.txt&&re.test(d.txt));
+const dLine=d=>'• '+d.txt+(d.txt.indexOf('('+d.tag+')')>=0?'':' ('+d.tag+')');
+const dBlock=(res,note)=>{const out=[];res.forEach(re=>dFind(re).forEach(d=>{if(!out.includes(d))out.push(d);}));return out.length?out.map(dLine).join('\n')+(note?'\n'+note:''):null;};
+const CH_OFFLINE=[
+ [/(what|which).*(project|job|this)|about (this|the) (project|job)|what is s0553|overview/i,()=>PROJECT_TEXT],
+ [/open question|not (yet )?known|to be confirmed|unknown|what.*still/i,()=>'Open questions (full list in the PDF):\n'+QA_OPEN.map(q=>q[0]+'. '+q[1]).join('\n')],
+ [/assum|estimat|not (actual|confirmed)|guess/i,()=>'Not confirmed (assumed or estimated):\n'+dimsData.filter(d=>d.txt&&isUnc(d)).map(dLine).join('\n')],
+ [/room|height|ceiling|wall|width/i,()=>dBlock([/^Room width/,/^Engine room length/,/^Room height/,/^FWP room/,/^Ceiling/],'The height is measured from the fence (walkway) level, not from the basement floor.')],
+ [/crank/i,()=>dBlock([/^Crank centre above concrete/,/^Skid top → crank/])],
+ [/concrete|block|basement/i,()=>dBlock([/^Concrete/])],
+ [/skid|leg|rail|sump/i,()=>dBlock([/^Skid length/,/^Skid width/,/^Skid body/,/^Skid \d+ mm/,/^Legs/,/^Sump hole/])],
+ [/pipe|exhaust|intake|turbo|y-?joint/i,()=>dBlock([/^Pipe Ø/,/^Pipes top/,/^Intake line/,/^Exhaust line/,/^Y-joint/,/^Turbo/])],
+ [/engine.*(length|long|size|height|tall)|length.*engine/i,()=>dBlock([/^Engine length/,/^Crank → engine/,/^ENGINE ONLY/,/^Engine top above/,/^Engine \+ turbos/])],
+ [/electr|panel|terminal|starter|starting|cable|wiring|control box/i,()=>pinsData.filter(p=>p.n>=14&&p.n<=21).map(p=>'• '+p.title+' ('+p.tag+'): '+String(p.text).slice(0,160)).join('\n')],
+ [/fire water|pump|transmission|gearbox|next room/i,()=>dBlock([/^Fire water pump/,/^Transmission top/,/^FWP room/])]
+];
+function chatSearch(q){const w=q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>2&&!['the','and','what','how','are','does','this','that','with','for','from','where','which','about'].includes(x));if(!w.length)return null;
+  const sc=[];dimsData.forEach(d=>{if(!d.txt)return;const t=(d.txt+' '+d.src).toLowerCase();let n=0;w.forEach(x=>{if(t.includes(x))n++;});if(n)sc.push([n,'• '+d.txt+' ('+d.tag+')']);});
+  pinsData.forEach(p=>{const t=(p.title+' '+p.text).toLowerCase();let n=0;w.forEach(x=>{if(t.includes(x))n++;});if(n)sc.push([n,'• '+p.title+' ('+p.tag+'): '+String(p.text).slice(0,150)]);});
+  QA_OPEN.forEach(x=>{const t=(x[1]+' '+x[2]).toLowerCase();let n=0;w.forEach(y=>{if(t.includes(y))n++;});if(n)sc.push([n,'• Open question '+x[0]+': '+x[1]]);});
+  sc.sort((a,b)=>b[0]-a[0]);return sc.length?sc.slice(0,4).map(x=>x[1]).join('\n'):null;}
+function chatOffline(q){for(const r of CH_OFFLINE){if(r[0].test(q)){const a=r[1]();if(a)return a;}}return chatSearch(q)||'I do not have that in the model. Try one of the suggested questions, or check the open-questions list.';}
+const CH_SUG=['What is this project?','Room size and height?','Engine and skid length?','Crank height above the concrete?','Concrete block size?','Where are the electrical parts?','What is assumed or estimated?','What are the open questions?'];
+let chHist=[],chBusy=false;
+const chKey=()=>{try{return localStorage.getItem('s0553_or_key')||'';}catch(e){return '';}};
+const chModel=()=>{try{return localStorage.getItem('s0553_or_model')||CHAT_MODEL_DEFAULT;}catch(e){return CHAT_MODEL_DEFAULT;}};
+const chMode=()=>CHAT_PROXY?'proxy':(chKey()?'direct':'offline');
+function chModeUI(){const m=chMode();$('#cmode').textContent=m==='offline'?'Offline answers':'AI connected · '+(m==='proxy'?'via your server':chModel());}
+function chAdd(cls,html){const d=document.createElement('div');d.className='cm '+cls;d.innerHTML=html;$('#cmsgs').appendChild(d);$('#cmsgs').scrollTop=1e9;return d;}
+async function chAI(q){const body={messages:[{role:'system',content:chatSystem()}].concat(chHist.slice(-8),[{role:'user',content:q}])};let url,hd={'Content-Type':'application/json'};
+  if(chMode()==='proxy'){url=CHAT_PROXY;}else{url='https://openrouter.ai/api/v1/chat/completions';hd.Authorization='Bearer '+chKey();body.model=chModel();body.max_tokens=500;body.temperature=0.2;}
+  const r=await fetch(url,{method:'POST',headers:hd,body:JSON.stringify(body)});if(!r.ok){let m='';try{m=(await r.text()).slice(0,160);}catch(e){}throw new Error('HTTP '+r.status+' '+m);}
+  const j=await r.json();const t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!t)throw new Error('empty answer');return t;}
+async function chAsk(q){q=q.trim();if(!q||chBusy)return;chBusy=true;chAdd('u',esc(q));$('#cin').value='';const mode=chMode();
+  if(mode==='offline'){const a=chatOffline(q);setTimeout(()=>{chAdd('a',fmtMsg(a)+'<small>From the values in this model</small>');chBusy=false;},180);chHist.push({role:'user',content:q},{role:'assistant',content:a});return;}
+  const t=chAdd('a t','Thinking');try{const a=await chAI(q);t.remove();chAdd('a',fmtMsg(a)+'<small>AI answer from the model data. Check ASSUMED values on site.</small>');chHist.push({role:'user',content:q},{role:'assistant',content:a});}
+  catch(e){t.remove();chAdd('a',fmtMsg('The AI could not be reached ('+e.message+'). Answer from the values in the model:\n'+chatOffline(q))+'<small>Offline answer</small>');}chBusy=false;}
+function chSettings(){const el=$('#cset');const k=chKey();
+  el.innerHTML=CHAT_PROXY?'<b>AI is connected through your own server.</b><br>No key is stored in this page.':
+   '<b>Connect an AI model (optional)</b><br>Without it, the assistant answers from the numbers in this model. To use OpenRouter from this browser only, paste a key below. It is saved only in this browser, never in the page or on GitHub. Use a key with a small credit limit.<input id="ckey" type="password" placeholder="OpenRouter key (sk-or-…)" value="'+(k?'••••••••••••':'')+'" autocomplete="off"><input id="cmod" type="text" value="'+esc(chModel())+'" aria-label="Model"><div class="row2"><button id="csave">Save</button><button id="cclr">Remove key</button></div><em>For shared use, deploy the small server in docs/CHATBOT_SETUP.md instead.</em>';
+  const sv=$('#csave');if(sv){sv.onclick=()=>{try{const v=$('#ckey').value.trim();if(v&&!/^•+$/.test(v))localStorage.setItem('s0553_or_key',v);localStorage.setItem('s0553_or_model',$('#cmod').value.trim()||CHAT_MODEL_DEFAULT);}catch(e){toast('This browser would not save the key.');}chModeUI();el.classList.remove('show');toast('Saved in this browser only.');};
+    $('#cclr').onclick=()=>{try{localStorage.removeItem('s0553_or_key');}catch(e){}chModeUI();chSettings();};}}
+function setCP(v){$('#cp').classList.toggle('open',v);$('#cb').classList.toggle('on',v);if(v){setQP(false);if(!$('#cmsgs').children.length)chAdd('a','Hello. I answer from the numbers and sources in this 3D model. Choose a question below or type your own.');setTimeout(()=>$('#cin').focus(),250);}}
+{const sg=$('#csug');CH_SUG.forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>chAsk(q);sg.appendChild(b);});
+ $('#cform').onsubmit=e=>{e.preventDefault();chAsk($('#cin').value);};$('#cb').onclick=e=>{e.stopPropagation();setCP(!$('#cp').classList.contains('open'));};$('#cx').onclick=()=>setCP(false);
+ $('#cgear').onclick=()=>{chSettings();$('#cset').classList.toggle('show');};$('#cp').addEventListener('pointerdown',e=>e.stopPropagation());chModeUI();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#cp').classList.contains('open')&&dimSel<0){setCP(false);}else if((e.key==='a'||e.key==='A')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||'')){setCP(!$('#cp').classList.contains('open'));}});
 /* ================= options wiring ================= */
 const wire=(id,key)=>$(id).onchange=e=>{S[key]=e.target.checked;applyOptions();};
 wire('#o-pins','pins');$('#o-elec').onchange=e=>{S.elec=e.target.checked;applyStep(curStep,true);};wire('#o-rus','rus');wire('#o-flow','flow');wire('#o-run','run');
